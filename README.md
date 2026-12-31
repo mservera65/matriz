@@ -1,5 +1,7 @@
 # Matriz de Eisenhower
 
+**Castellano** · [Català](README.ca.md) · [English](README.en.md)
+
 **Mateu Servera.** Universitat de les Illes Balears. [Unitat TDAH-UIB](https://portal.uib.cat/web/servei-universitari-d-atencio-psicologica/suap/utdah)
 
 31 de diciembre de 2026
