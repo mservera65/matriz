@@ -88,19 +88,19 @@ es: {
   bAtt: "Un toque de atención: has cumplido con tus tareas, pero las actividades improductivas han ocupado bastante espacio esta semana. No es grave, pero vigílalas.",
   bAlert: "Alerta: necesitas cambiar o necesitas ayuda, porque no vas bien. Las actividades improductivas están ocupando el lugar de las importantes y urgentes.",
   bNoData: "No había tareas de los cuadrantes 1 y 3 programadas para valorar el cumplimiento.",
-  gConnect: "Conectar con Google (Drive y Calendar)", gSync: "Sincronizar", gSyncing: "Sincronizando con Google…",
+  gConnect: "Conectar con Google (Drive y Calendar)", gAuth: "De momento, la conexión con Google solo funciona para usuarios autorizados.", gSync: "Sincronizar", gSyncing: "Sincronizando con Google…",
   gOk: "Google (Drive y Calendar): sincronizado a las {h}", gIdle: "Pulsa «Sincronizar» para cargar tus datos de Google y enviar los cambios.",
   gErr: "No se ha podido sincronizar con Google ({e}).", gScopes: "faltan permisos: marca las dos casillas en la ventana de Google", wipeNote: "Datos borrados en este dispositivo. Si vuelves a conectar con Google, se recuperarán los que estén en Drive.", gDisc: "Desconectar Google",
   gDiscConfirm: "Este dispositivo dejará de sincronizarse con Google. Tus datos seguirán guardados en Drive y en este navegador. El calendario «Matriz Eisenhower» y sus eventos se quedarán en Google; si quieres, puedes borrarlo desde Google Calendar. ¿Continuar?",
   gDiscOk: "Google desconectado en este dispositivo.", gNeedWeb: "La conexión con Google Calendar solo funciona abriendo la app desde su dirección web, no desde el archivo.",
   gNoLib: "No se ha podido cargar el servicio de Google. Comprueba la conexión a internet y recarga la página.",
   gInfo: "Google (opcional): al conectar, tus actividades y registros se guardan en la carpeta privada de la app en tu Google Drive, así que puedes usar la app con los mismos datos en varios dispositivos (conéctate en cada uno). Además, las tareas del C1 y del C3 con horario, desde el lunes de esta semana hasta dentro de 7 días, se copian en un calendario propio llamado «Matriz Eisenhower». La app no ve tus otros archivos de Drive ni tus otros calendarios.",
-  dTitle: "Tus datos", dText: "Se guardan solo en este navegador y en este dispositivo; no se envían a ningún sitio. Haz una copia de vez en cuando con «Exportar copia», sobre todo antes de borrar el historial del navegador.",
+  dTitle: "Tus datos", dText: "Se guardan solo en este navegador, salvo que conectes con Google: en ese caso, también se guardan en la carpeta privada de la app en tu Google Drive. Haz una copia de vez en cuando con «Exportar copia», sobre todo antes de borrar el historial del navegador.",
   exp: "Exportar copia", imp: "Importar copia", wipe: "Borrar todos los datos", ex: "Cargar ejemplo",
   confirmImp: "Los datos actuales se sustituirán por los de la copia. ¿Continuar?", confirmWipe: "Se borrarán todas las actividades y registros. ¿Continuar?",
   confirmEx: "Se añadirán unas actividades de ejemplo a las que ya tienes. ¿Continuar?",
   impOk: "Copia importada.", impErr: "El archivo no es una copia válida de este programa.",
-  footer: "Los datos se guardan solo en este dispositivo.",
+  footer: "Los datos se guardan solo en este navegador, salvo que conectes con Google; en ese caso, también en tu Google Drive.",
   days: ["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"],
   dShort: ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"],
   exTasks: [
@@ -143,6 +143,13 @@ es: {
 <section><h3><span class="num">5</span>Revisa el informe semanal</h3>
 <p>El informe calcula el porcentaje de tareas hechas del C1 y del C3, y el porcentaje de días con actividad improductiva. Después los valora juntos: no es lo mismo tener bastante actividad improductiva si cumples con tus tareas que si no cumples.</p>
 <p>Por debajo del 75 % de cumplimiento: hay que esforzarse más. Del 75 % al 89 %: bien, con margen de mejora. Del 90 % al 99 %: casi perfecto. 100 %: semana perfecta.</p></section>
+<section class="wide"><h3><span class="num">6</span>Dónde se guardan tus datos</h3>
+<p>Tus actividades se guardan <b>solo en este navegador</b> de este dispositivo. Por eso:</p>
+<ul><li><b>Usa siempre el mismo dispositivo y el mismo navegador.</b> Si abres la app en otro, tendrá su propia lista.</li>
+<li><b>Haz una copia de vez en cuando</b> con «Exportar copia» (al final de esta pestaña). Si borras los datos del navegador sin copia, perderás tus actividades.</li>
+<li>No uses una ventana de incógnito: al cerrarla se borra todo.</li></ul>
+<p>Si eres usuario autorizado y conectas con Google, tus datos también se guardan en tu Google Drive y puedes usarlos en varios dispositivos.</p>
+<p>Explicación completa de la app: <a href="https://github.com/mservera65/matriz" target="_blank" rel="noopener">github.com/mservera65/matriz</a></p></section>
 </div>`
 },
 ca: {
@@ -201,19 +208,19 @@ ca: {
   bAtt: "Un toc d'atenció: has complert les teves tasques, però les activitats improductives han ocupat bastant espai aquesta setmana. No és greu, però vigila-les.",
   bAlert: "Alerta: necessites canviar o necessites ajuda, perquè no vas bé. Les activitats improductives ocupen el lloc de les importants i urgents.",
   bNoData: "No hi havia tasques dels quadrants 1 i 3 programades per valorar-ne el compliment.",
-  gConnect: "Connectar amb Google (Drive i Calendar)", gSync: "Sincronitzar", gSyncing: "Sincronitzant amb Google…",
+  gConnect: "Connectar amb Google (Drive i Calendar)", gAuth: "De moment, la connexió amb Google només funciona per a usuaris autoritzats.", gSync: "Sincronitzar", gSyncing: "Sincronitzant amb Google…",
   gOk: "Google (Drive i Calendar): sincronitzat a les {h}", gIdle: "Prem «Sincronitzar» per carregar les teves dades de Google i enviar els canvis.",
   gErr: "No s'ha pogut sincronitzar amb Google ({e}).", gScopes: "falten permisos: marca les dues caselles a la finestra de Google", wipeNote: "Dades esborrades en aquest dispositiu. Si tornes a connectar amb Google, es recuperaran les que hi hagi a Drive.", gDisc: "Desconnectar Google",
   gDiscConfirm: "Aquest dispositiu deixarà de sincronitzar-se amb Google. Les teves dades continuaran desades a Drive i en aquest navegador. El calendari «Matriz Eisenhower» i els seus esdeveniments es quedaran a Google; si vols, el pots esborrar des de Google Calendar. Vols continuar?",
   gDiscOk: "Google desconnectat en aquest dispositiu.", gNeedWeb: "La connexió amb Google Calendar només funciona obrint l'app des de la seva adreça web, no des del fitxer.",
   gNoLib: "No s'ha pogut carregar el servei de Google. Comprova la connexió a internet i recarrega la pàgina.",
   gInfo: "Google (opcional): en connectar, les teves activitats i registres es desen a la carpeta privada de l'app al teu Google Drive, de manera que pots fer servir l'app amb les mateixes dades en diversos dispositius (connecta't a cada un). A més, les tasques del Q1 i del Q3 amb horari, des del dilluns d'aquesta setmana fins d'aquí a 7 dies, es copien en un calendari propi anomenat «Matriz Eisenhower». L'app no veu els altres fitxers de Drive ni els altres calendaris.",
-  dTitle: "Les teves dades", dText: "Es desen només en aquest navegador i en aquest dispositiu; no s'envien enlloc. Fes-ne una còpia de tant en tant amb «Exportar còpia», sobretot abans d'esborrar l'historial del navegador.",
+  dTitle: "Les teves dades", dText: "Es desen només en aquest navegador, tret que connectis amb Google: en aquest cas, també es desen a la carpeta privada de l'app al teu Google Drive. Fes-ne una còpia de tant en tant amb «Exportar còpia», sobretot abans d'esborrar l'historial del navegador.",
   exp: "Exportar còpia", imp: "Importar còpia", wipe: "Esborrar totes les dades", ex: "Carregar exemple",
   confirmImp: "Les dades actuals se substituiran per les de la còpia. Vols continuar?", confirmWipe: "S'esborraran totes les activitats i registres. Vols continuar?",
   confirmEx: "S'afegiran unes activitats d'exemple a les que ja tens. Vols continuar?",
   impOk: "Còpia importada.", impErr: "El fitxer no és una còpia vàlida d'aquest programa.",
-  footer: "Les dades es desen només en aquest dispositiu.",
+  footer: "Les dades es desen només en aquest navegador, tret que connectis amb Google; en aquest cas, també al teu Google Drive.",
   days: ["Dilluns","Dimarts","Dimecres","Dijous","Divendres","Dissabte","Diumenge"],
   dShort: ["Dl","Dt","Dc","Dj","Dv","Ds","Dg"],
   exTasks: [
@@ -256,6 +263,13 @@ ca: {
 <section><h3><span class="num">5</span>Revisa l'informe setmanal</h3>
 <p>L'informe calcula el percentatge de tasques fetes del Q1 i del Q3, i el percentatge de dies amb activitat improductiva. Després els valora conjuntament: no és el mateix tenir bastant activitat improductiva si compleixes les tasques que si no les compleixes.</p>
 <p>Per sota del 75 % de compliment: cal esforçar-se més. Del 75 % al 89 %: bé, amb marge de millora. Del 90 % al 99 %: gairebé perfecte. 100 %: setmana perfecta.</p></section>
+<section class="wide"><h3><span class="num">6</span>On es desen les teves dades</h3>
+<p>Les teves activitats es desen <b>només en aquest navegador</b> d'aquest dispositiu. Per això:</p>
+<ul><li><b>Fes servir sempre el mateix dispositiu i el mateix navegador.</b> Si obres l'app en un altre, tindrà la seva pròpia llista.</li>
+<li><b>Fes una còpia de tant en tant</b> amb «Exportar còpia» (al final d'aquesta pestanya). Si esborres les dades del navegador sense còpia, perdràs les activitats.</li>
+<li>No facis servir una finestra d'incògnit: en tancar-la s'esborra tot.</li></ul>
+<p>Si ets usuari autoritzat i connectes amb Google, les dades també es desen al teu Google Drive i les pots fer servir en diversos dispositius.</p>
+<p>Explicació completa de l'app: <a href="https://github.com/mservera65/matriz" target="_blank" rel="noopener">github.com/mservera65/matriz</a></p></section>
 </div>`
 },
 en: {
@@ -314,19 +328,19 @@ en: {
   bAtt: "A word of caution: you kept up with your tasks, but unproductive activities took up quite a lot of room this week. It is not serious, but keep an eye on them.",
   bAlert: "Warning: you need to change or you need help, because things are not going well. Unproductive activities are taking the place of the important and urgent ones.",
   bNoData: "There were no quadrant 1 or 3 tasks scheduled to assess completion.",
-  gConnect: "Connect to Google (Drive and Calendar)", gSync: "Sync", gSyncing: "Syncing with Google…",
+  gConnect: "Connect to Google (Drive and Calendar)", gAuth: "For now, the Google connection only works for authorised users.", gSync: "Sync", gSyncing: "Syncing with Google…",
   gOk: "Google (Drive and Calendar): synced at {h}", gIdle: "Press \"Sync\" to load your data from Google and send your changes.",
   gErr: "Could not sync with Google ({e}).", gScopes: "missing permissions: tick both boxes in the Google window", wipeNote: "Data deleted on this device. If you connect to Google again, the data stored in Drive will come back.", gDisc: "Disconnect Google",
   gDiscConfirm: "This device will stop syncing with Google. Your data will stay in Drive and in this browser. The \"Matriz Eisenhower\" calendar and its events will stay in Google; you can delete it from Google Calendar if you wish. Continue?",
   gDiscOk: "Google disconnected on this device.", gNeedWeb: "The Google Calendar connection only works when the app is opened from its web address, not from the file.",
   gNoLib: "Could not load the Google service. Check your internet connection and reload the page.",
   gInfo: "Google (optional): once connected, your activities and records are saved in the app's private folder in your Google Drive, so you can use the app with the same data on several devices (connect on each one). Also, timed Q1 and Q3 tasks, from Monday of this week to 7 days ahead, are copied to a calendar of their own called \"Matriz Eisenhower\". The app cannot see your other Drive files or your other calendars.",
-  dTitle: "Your data", dText: "Data are stored only in this browser on this device; they are not sent anywhere. Make a copy from time to time with \"Export copy\", especially before clearing your browser history.",
+  dTitle: "Your data", dText: "Data are stored only in this browser, unless you connect to Google: in that case, they are also saved in the app's private folder in your Google Drive. Make a copy from time to time with \"Export copy\", especially before clearing your browser history.",
   exp: "Export copy", imp: "Import copy", wipe: "Delete all data", ex: "Load example",
   confirmImp: "Your current data will be replaced by the copy. Continue?", confirmWipe: "All activities and records will be deleted. Continue?",
   confirmEx: "Some example activities will be added to the ones you already have. Continue?",
   impOk: "Copy imported.", impErr: "The file is not a valid copy from this programme.",
-  footer: "Data are stored only on this device.",
+  footer: "Data are stored only in this browser, unless you connect to Google; in that case, also in your Google Drive.",
   days: ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],
   dShort: ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],
   exTasks: [
@@ -369,6 +383,13 @@ en: {
 <section><h3><span class="num">5</span>Check the weekly report</h3>
 <p>The report calculates the percentage of Q1 and Q3 tasks done and the percentage of days with unproductive activity, and then assesses them together: quite a lot of unproductive activity means something different if you are keeping up with your tasks than if you are not.</p>
 <p>Below 75% completion: you need to try harder. 75% to 89%: good, with room for improvement. 90% to 99%: almost perfect. 100%: a perfect week.</p></section>
+<section class="wide"><h3><span class="num">6</span>Where your data are stored</h3>
+<p>Your activities are stored <b>only in this browser</b> on this device. So:</p>
+<ul><li><b>Always use the same device and the same browser.</b> If you open the app in another one, it will have its own list.</li>
+<li><b>Make a copy from time to time</b> with "Export copy" (at the bottom of this tab). If you clear the browser data without a copy, you will lose your activities.</li>
+<li>Do not use a private (incognito) window: everything is deleted when you close it.</li></ul>
+<p>If you are an authorised user and connect to Google, your data are also saved in your Google Drive and you can use them on several devices.</p>
+<p>Full explanation of the app: <a href="https://github.com/mservera65/matriz" target="_blank" rel="noopener">github.com/mservera65/matriz</a></p></section>
 </div>`
 }
 };
@@ -419,6 +440,8 @@ h3{margin:0 0 8px;font-size:16px}
 .infogrid section{background:#fff;border-radius:var(--rad);box-shadow:var(--sh);padding:16px}
 .infogrid ul{padding-left:20px;margin:6px 0}
 .infogrid li{margin:3px 0}
+.infogrid section.wide{grid-column:1/-1;border-left:5px solid var(--accent)}
+.infogrid a{color:var(--accent);font-weight:600}
 .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;margin-right:8px}
 .qmini{border-left:4px solid;padding:6px 10px;border-radius:6px;margin:6px 0;font-size:14px}
 .qmini.q1{border-color:var(--r);background:var(--r-bg)}.qmini.q2{border-color:var(--b);background:var(--b-bg)}
@@ -1096,7 +1119,7 @@ async function dPull() {
 /* --- Calendar --- */
 const hex = s => Array.from(new TextEncoder().encode(s)).map(b => b.toString(16).padStart(2, "0")).join("");
 const unhex = h => { try { return new TextDecoder().decode(new Uint8Array(h.match(/../g).map(x => parseInt(x, 16)))); } catch (e) { return ""; } };
-const evId = k => "me" + hex(k);       // identificador fijo (caracteres válidos para Google: 0-9 a-v)
+const evId = k => "me" + hex(k);       // identificador fijo: Google solo admite 0-9 y a-v (el hex cumple)
 function gEvent(x, d) {
   return {
     summary: (isDone(x.id, d) ? "✓ " : "") + (S.lang === "es" ? "C" : "Q") + x.q + " · " + x.title,
@@ -1168,7 +1191,7 @@ function uiG() {
   const dis = $("#bGdisc"); if (dis) dis.hidden = !(S.gcal && S.gcal.on);
   const boxes = document.querySelectorAll(".gbox"); if (!boxes.length) return;
   let h;
-  if (!S.gcal.on) h = `<button class="btn sm" data-gcon>🔗 ${esc(t("gConnect"))}</button>`;
+  if (!S.gcal.on) h = `<button class="btn sm" data-gcon>🔗 ${esc(t("gConnect"))}</button><span class="gst">${esc(t("gAuth"))}</span>`;
   else {
     let st, cls = "";
     if (GC.busy) st = t("gSyncing");
