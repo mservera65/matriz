@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matriz de Eisenhower</title>
+<script>
+/* =====================================================================
+   CONFIGURACIÓN
+   ---------------------------------------------------------------------
+   Umbrales (en %) que usa el informe semanal. Puede cambiarlos.
+   ===================================================================== */
+const CONFIG = {
+  bien: 75,        // por debajo: "esta semana no ha ido muy bien"
+  muyBien: 90,     // de 90 a 99: "has rozado la perfección"
+  c4alto: 75,      // % de días con actividad improductiva a partir del cual se avisa
+  antelacion: 7    // días que se ven por delante y antelación con la que el C2 pasa al C1
+};
+
+/* =====================================================================
+   TEXTOS DE LA APLICACIÓN
+   ---------------------------------------------------------------------
+   Aquí están todos los textos en los tres idiomas (es = castellano,
+   ca = catalán, en = inglés). Puede corregirlos con cualquier editor
+   de texto (por ejemplo, el Bloc de notas).
+   - No borre las comillas ni las comas del final de cada línea.
+   - No borre los huecos entre llaves, como {n} o {t}: el programa
+     los sustituye por números, fechas o nombres.
+   ===================================================================== */
+const TEXTS = {
+es: {
+  locale: "es-ES",
+  appTitle: "Matriz de Eisenhower",
+  appSub: "Programa para reducir la procrastinación",
+  tabInfo: "Info", tabQuad: "Cuadrantes", tabWeeks: "Semanas", tabReport: "Informe",
+  urgent: "URGENTE", notUrgent: "NO URGENTE", important: "IMPORTANTE", notImportant: "NO IMPORTANTE",
+  q1n: "Importante y urgente", q2n: "Importante, no urgente", q3n: "Urgente, no importante", q4n: "Ni urgente ni importante",
+  q1d: "Tareas no habituales, de máxima importancia, que hay que hacer (o empezar) un día de esta semana. No admiten demora. Asigna el día, la hora de inicio y la de final.",
+  q2d: "Tareas importantes para ti, sin valorar su urgencia. Pueden tener fecha de inicio o no: si la tienen, pasan solas al cuadrante 1 una semana antes. Puedes moverlas al 1 cuando quieras.",
+  q3d: "Tareas habituales y rutinarias que, si no se hacen, interfieren en las de los otros cuadrantes (preparar el táper, lavandería, compra, ordenar apuntes…). Asigna día y horario, o hazlas fijas cada semana.",
+  q4d: "Actividades claramente improductivas que te «enganchan» y han afectado a las demás (navegar a la deriva, picotear en el móvil…). Hay que eliminarlas o restringirlas. No llevan fecha ni hora: cada día decides si mañana tendrás tiempo para ellas.",
+  add: "+ Añadir", edit: "Editar / mover", del: "Eliminar", toQ1: "→ C1", toQ1Title: "Pasar al cuadrante 1",
+  empty: "Sin actividades todavía.", past: "Pasadas ({n})", fromQ2: "desde C2",
+  noDate: "Sin fecha", startOn: "Inicio: {d}", goesQ1: "pasa a C1 el {d}", missingTime: "sin horario",
+  tper: "Personal", tpro: "Profesional", tsoc: "Social",
+  impP: "Productiva", impG: "Me gusta", impE: "Evita problemas",
+  fNew: "Nueva actividad", fEdit: "Editar o mover actividad", fQuad: "Cuadrante", fTitle: "Actividad", fTitlePh: "Describe la actividad",
+  fType: "Tipo", fImp: "Impacto (marca al menos uno)",
+  impPl: "Es productiva (me aporta beneficios, me guste o no)", impGl: "Me gusta (me da placer)", impEl: "Me evita consecuencias negativas",
+  fDate: "Día", fDateOpt: "Fecha de inicio (opcional)", fStart: "Inicio", fEnd: "Final", fTimeOpt: "Horario (opcional)",
+  fMode: "Programación", fWeekly: "Fija cada semana", fOnce: "Un día concreto", fDays: "Días de la semana", fNotes: "Notas (opcional)",
+  fQ4note: "Las actividades del cuadrante 4 no llevan fecha ni hora. Cada día, en la pestaña Semanas, decidirás si mañana tendrás tiempo para ellas (por defecto, NO).",
+  save: "Guardar", cancel: "Cancelar", close: "Cerrar",
+  eTitle: "Escribe el nombre de la actividad.", eType: "Elige el tipo de actividad.",
+  eImp: "Marca al menos una condición de impacto. Si la actividad no tiene impacto, no hace falta incluirla.",
+  eDate: "Elige el día.", eDateRange: "En el cuadrante 1, el día debe estar entre hoy y dentro de 7 días. Para fechas posteriores, usa el cuadrante 2: la actividad pasará sola al 1 una semana antes.",
+  eDatePast: "La fecha no puede ser anterior a hoy.", eTime: "Indica la hora de inicio y la de final.",
+  eTimeOrder: "La hora de final debe ser posterior a la de inicio.", eDays: "Marca al menos un día de la semana.",
+  promoted: "«{t}» ha pasado al cuadrante 1 porque falta una semana o menos.",
+  confirmDel: "¿Eliminar «{t}»? Se conservará en los informes de las semanas pasadas.",
+  wCurrent: "Semana en curso", wNext: "Semana siguiente", today: "Hoy", tomorrow: "Mañana",
+  lockedUntil: "Visible a partir del {d}", nothing: "Nada programado",
+  ask4: "¿Tendré tiempo mañana para…?", ask4help: "Por defecto, NO. Cámbialo a SÍ solo si, después de revisar lo que tienes mañana, puedes hacerlo sin perjuicio.",
+  ask4q: "Actividades improductivas: ¿tendré tiempo mañana ({d})?",
+  yes: "SÍ", no: "NO", unauthAdd: "+ C4 sin autorizar…", showPast: "Ver días anteriores ({n})", hidePast: "Ocultar días anteriores", unauthTag: "no autorizada", remove: "Quitar",
+  lg1: "C1 · Importante y urgente", lg3: "C3 · Urgente, no importante", lg4: "C4 · Improductiva autorizada",
+  ics: "Exportar al calendario (.ics)", icsNone: "No hay tareas con horario en los próximos días.",
+  todayCount: "Hoy: {a} de {b} tareas hechas", todayNone: "Hoy no tienes tareas programadas.",
+  monBanner: "Ya está disponible el informe de la semana pasada.", sunBanner: "Hoy termina la semana: marca lo que hayas hecho y revisa tu informe.",
+  seeReport: "Ver informe", noQ4: "Todavía no tienes actividades en el cuadrante 4.",
+  rTitle: "Informe semanal", rWeek: "Semana del {a} al {b}",
+  rProv: "Semana en curso: datos hasta hoy ({n} de 7 días). El informe definitivo estará listo el domingo por la noche.", rClosed: "Semana completa.", rSun: "La semana termina hoy: marca lo que te falte antes de dar el informe por cerrado.",
+  rQ1: "Cuadrante 1 · Importante y urgente", rQ3: "Cuadrante 3 · Urgente, no importante", rQ4: "Cuadrante 4 · Actividad improductiva",
+  rDone: "{a} de {b} hechas", rNone: "No había actividades programadas.", rQ4sub: "Días con actividad improductiva: {a} de {b}",
+  rUnauth: "Has registrado {n} actividad(es) improductiva(s) sin haberla(s) autorizado el día antes. Recuerda: solo puedes hacer las que autorizas la víspera.",
+  rBalance: "Valoración global", rP: "Cumplimiento conjunto C1 + C3: {p}%", rPending: "Tareas no marcadas como hechas", rNoPending: "Ninguna. ¡Todo hecho!",
+  print: "Imprimir", prevW: "Semana anterior", nextW: "Semana siguiente",
+  m0: "Esta semana no ha ido muy bien en este tipo de actividades. Debes esforzarte más, porque son actividades que pueden ser muy productivas para ti, darte alegrías y evitarte disgustos.",
+  m75: "Bien hecho, te has esforzado bastante, pero todavía tienes un margen de mejora que te hará sentir mejor.",
+  m90: "¡Has rozado la perfección! Casi lo consigues todo. ¡La próxima semana, a por más!",
+  m100: "¡Perfecto, has estado genial! Una semana para sentirte orgulloso u orgullosa de ti.",
+  bOk: "Buen equilibrio: has cumplido con tus tareas y has mantenido a raya las actividades improductivas.",
+  bLow: "Las actividades improductivas han estado contenidas, pero el cumplimiento de los cuadrantes 1 y 3 tiene que mejorar. Revisa si la planificación era realista.",
+  bAtt: "Un toque de atención: has cumplido con tus tareas, pero las actividades improductivas han ocupado bastante espacio esta semana. No es grave, pero vigílalas.",
+  bAlert: "Alerta: necesitas cambiar o necesitas ayuda, porque no vas bien. Las actividades improductivas están ocupando el lugar de las importantes y urgentes.",
+  bNoData: "No había tareas de los cuadrantes 1 y 3 programadas para valorar el cumplimiento.",
+  dTitle: "Tus datos", dText: "Se guardan solo en este navegador y en este dispositivo; no se envían a ningún sitio. Haz una copia de vez en cuando con «Exportar copia», sobre todo antes de borrar el historial del navegador.",
+  exp: "Exportar copia", imp: "Importar copia", wipe: "Borrar todos los datos", ex: "Cargar ejemplo",
+  confirmImp: "Los datos actuales se sustituirán por los de la copia. ¿Continuar?", confirmWipe: "Se borrarán todas las actividades y registros. ¿Continuar?",
+  confirmEx: "Se añadirán unas actividades de ejemplo a las que ya tienes. ¿Continuar?",
+  impOk: "Copia importada.", impErr: "El archivo no es una copia válida de este programa.",
+  footer: "Los datos se guardan solo en este dispositivo.",
+  days: ["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"],
+  dShort: ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"],
+  exTasks: [
+    [1,"Llamar al dentista para pedir cita","per","e",1,"09:00","09:15"],
+    [1,"Entregar el informe de prácticas","pro","pe",3,"10:00","12:00"],
+    [2,"Estudiar para el examen parcial","pro","pe",30,"17:00","19:00"],
+    [2,"Ir al gimnasio","per","pg"],
+    [2,"Cena con los amigos","soc","g"],
+    [3,"Preparar el táper","per","p","w01234","21:00","21:20"],
+    [3,"Hacer la compra semanal","per","e","w5","10:00","11:00"],
+    [3,"Ordenar los apuntes","pro","p","w6","18:00","18:30"],
+    [4,"Navegar por las redes sociales sin un fin concreto"],
+    [4,"Ver vídeos en el móvil en piloto automático"],
+    [4,"Encadenar episodios de series"]
+  ],
+  info: `
+<h2>Matriz de Eisenhower modificada</h2>
+<p class="lead">Un sistema semanal para organizar tus actividades según su <b>importancia</b> y su <b>urgencia</b>, y así reducir la procrastinación. En <b>Cuadrantes</b> gestionas tus actividades; en <b>Semanas</b> compruebas si las vas haciendo; en <b>Informe</b> ves cómo ha ido la semana.</p>
+<div class="infogrid">
+<section><h3><span class="num">1</span>Elige actividades con impacto</h3>
+<p>No hace falta apuntarlo todo: solo las actividades que, por experiencia, sabes que tienen impacto en tu vida. Una actividad tiene impacto si cumple al menos una de estas condiciones:</p>
+<ul><li><b>Es productiva</b>: te guste o no hacerla, te aporta beneficios (materiales, de salud, emocionales…).</li>
+<li><b>Te gusta</b>: te proporciona algún tipo de placer.</li>
+<li><b>Te evita consecuencias negativas</b> o desagradables.</li></ul>
+<p>Pueden ser <b>personales</b> (cuidado de ti y de tu entorno: compra, cocina, dentista, gimnasio, revisar gastos…), <b>profesionales</b> (tu trabajo o tus estudios) o <b>sociales</b> (familia, pareja, amistades, comunidad).</p></section>
+<section><h3><span class="num">2</span>Colócalas en su cuadrante</h3>
+<div class="qmini q1"><b>C1 · Importante y urgente.</b> Tareas no habituales, de máxima importancia, para un día de esta semana. Con día y horario.</div>
+<div class="qmini q2"><b>C2 · Importante, no urgente.</b> Lista de tareas importantes. Si tienen fecha, pasan solas al C1 una semana antes. Suele ser la fuente del C1.</div>
+<div class="qmini q3"><b>C3 · Urgente, no importante.</b> Tareas habituales y rutinarias que, si no se hacen, afectan a las demás. Con día y horario, o fijas cada semana.</div>
+<div class="qmini q4"><b>C4 · Ni urgente ni importante.</b> Actividades improductivas que te enganchan (sobre todo, pantallas sin un fin concreto). Hay que eliminarlas o restringirlas.</div>
+<p>Una actividad puede cambiar de cuadrante con el tiempo. Por ejemplo, «estudiar para el parcial de mayo» puede estar en el C2 en enero y pasar al C1 en abril. Revisa tus listas a menudo.</p></section>
+<section><h3><span class="num">3</span>Planifica con una semana de antelación</h3>
+<ul><li>El sistema funciona por semanas, de lunes a domingo.</li>
+<li>En <b>Semanas</b> ves la semana en curso y, a medida que avanza, los días de la siguiente: siempre tienes a la vista los próximos 7 días. El domingo ya ves completa la semana que empieza el lunes.</li>
+<li>Cada día muestra en <span class="c-r">rojo</span> las tareas del C1, en <span class="c-y">amarillo</span> las del C3 y en <span class="c-g">verde</span> las improductivas que hayas autorizado.</li>
+<li>Puedes llevar las tareas con horario al calendario de tu ordenador o móvil con el botón «Exportar al calendario».</li></ul></section>
+<section><h3><span class="num">4</span>Marca lo que haces</h3>
+<p>Marca la casilla cada vez que termines una tarea. Las actividades improductivas del C4 están en <b>NO</b> por defecto: cada día, en la tarjeta de mañana, te preguntas «¿tendré tiempo mañana para…?». Solo puedes hacer las que hayas autorizado la víspera, después de revisar lo que tienes al día siguiente.</p>
+<p>Si caes en una que no habías autorizado, regístrala igualmente: es información útil para ti.</p></section>
+<section><h3><span class="num">5</span>Revisa el informe semanal</h3>
+<p>El informe calcula el porcentaje de tareas hechas del C1 y del C3, y el porcentaje de días con actividad improductiva. Después los valora juntos: no es lo mismo tener bastante actividad improductiva si cumples con tus tareas que si no cumples.</p>
+<p>Por debajo del 75 % de cumplimiento: hay que esforzarse más. Del 75 % al 89 %: bien, con margen de mejora. Del 90 % al 99 %: casi perfecto. 100 %: semana perfecta.</p></section>
+</div>`
+},
+ca: {
+  locale: "ca-ES",
+  appTitle: "Matriu d'Eisenhower",
+  appSub: "Programa per reduir la procrastinació",
+  tabInfo: "Info", tabQuad: "Quadrants", tabWeeks: "Setmanes", tabReport: "Informe",
+  urgent: "URGENT", notUrgent: "NO URGENT", important: "IMPORTANT", notImportant: "NO IMPORTANT",
+  q1n: "Important i urgent", q2n: "Important, no urgent", q3n: "Urgent, no important", q4n: "Ni urgent ni important",
+  q1d: "Tasques no habituals, de màxima importància, que s'han de fer (o començar) un dia d'aquesta setmana. No admeten demora. Assigna el dia, l'hora d'inici i la de final.",
+  q2d: "Tasques importants per a tu, sense valorar-ne la urgència. Poden tenir data d'inici o no: si en tenen, passen soles al quadrant 1 una setmana abans. Les pots moure a l'1 quan vulguis.",
+  q3d: "Tasques habituals i rutinàries que, si no es fan, interfereixen en les dels altres quadrants (preparar la carmanyola, bugaderia, compra, ordenar apunts…). Assigna dia i horari, o fes-les fixes cada setmana.",
+  q4d: "Activitats clarament improductives que t'«enganxen» i han afectat les altres (navegar a la deriva, picotejar amb el mòbil…). S'han d'eliminar o restringir. No duen data ni hora: cada dia decideixes si demà tindràs temps per a elles.",
+  add: "+ Afegir", edit: "Editar / moure", del: "Eliminar", toQ1: "→ Q1", toQ1Title: "Passar al quadrant 1",
+  empty: "Encara no hi ha activitats.", past: "Passades ({n})", fromQ2: "des de Q2",
+  noDate: "Sense data", startOn: "Inici: {d}", goesQ1: "passa a Q1 el {d}", missingTime: "sense horari",
+  tper: "Personal", tpro: "Professional", tsoc: "Social",
+  impP: "Productiva", impG: "M'agrada", impE: "Evita problemes",
+  fNew: "Nova activitat", fEdit: "Editar o moure activitat", fQuad: "Quadrant", fTitle: "Activitat", fTitlePh: "Descriu l'activitat",
+  fType: "Tipus", fImp: "Impacte (marca'n almenys un)",
+  impPl: "És productiva (m'aporta beneficis, m'agradi o no)", impGl: "M'agrada (em dona plaer)", impEl: "M'evita conseqüències negatives",
+  fDate: "Dia", fDateOpt: "Data d'inici (opcional)", fStart: "Inici", fEnd: "Final", fTimeOpt: "Horari (opcional)",
+  fMode: "Programació", fWeekly: "Fixa cada setmana", fOnce: "Un dia concret", fDays: "Dies de la setmana", fNotes: "Notes (opcional)",
+  fQ4note: "Les activitats del quadrant 4 no duen data ni hora. Cada dia, a la pestanya Setmanes, decidiràs si demà tindràs temps per a elles (per defecte, NO).",
+  save: "Desar", cancel: "Cancel·lar", close: "Tancar",
+  eTitle: "Escriu el nom de l'activitat.", eType: "Tria el tipus d'activitat.",
+  eImp: "Marca almenys una condició d'impacte. Si l'activitat no té impacte, no cal incloure-la.",
+  eDate: "Tria el dia.", eDateRange: "Al quadrant 1, el dia ha d'estar entre avui i d'aquí a 7 dies. Per a dates posteriors, fes servir el quadrant 2: l'activitat passarà sola a l'1 una setmana abans.",
+  eDatePast: "La data no pot ser anterior a avui.", eTime: "Indica l'hora d'inici i la de final.",
+  eTimeOrder: "L'hora de final ha de ser posterior a la d'inici.", eDays: "Marca almenys un dia de la setmana.",
+  promoted: "«{t}» ha passat al quadrant 1 perquè falta una setmana o menys.",
+  confirmDel: "Vols eliminar «{t}»? Es conservarà als informes de les setmanes passades.",
+  wCurrent: "Setmana en curs", wNext: "Setmana següent", today: "Avui", tomorrow: "Demà",
+  lockedUntil: "Visible a partir del {d}", nothing: "Res programat",
+  ask4: "Tindré temps demà per a…?", ask4help: "Per defecte, NO. Canvia-ho a SÍ només si, després de revisar el que tens demà, ho pots fer sense perjudici.",
+  ask4q: "Activitats improductives: tindré temps demà ({d})?",
+  yes: "SÍ", no: "NO", unauthAdd: "+ Q4 sense autoritzar…", showPast: "Veure dies anteriors ({n})", hidePast: "Amagar dies anteriors", unauthTag: "no autoritzada", remove: "Treure",
+  lg1: "Q1 · Important i urgent", lg3: "Q3 · Urgent, no important", lg4: "Q4 · Improductiva autoritzada",
+  ics: "Exportar al calendari (.ics)", icsNone: "No hi ha tasques amb horari els propers dies.",
+  todayCount: "Avui: {a} de {b} tasques fetes", todayNone: "Avui no tens tasques programades.",
+  monBanner: "Ja està disponible l'informe de la setmana passada.", sunBanner: "Avui acaba la setmana: marca el que hagis fet i revisa el teu informe.",
+  seeReport: "Veure informe", noQ4: "Encara no tens activitats al quadrant 4.",
+  rTitle: "Informe setmanal", rWeek: "Setmana del {a} al {b}",
+  rProv: "Setmana en curs: dades fins avui ({n} de 7 dies). L'informe definitiu estarà a punt diumenge al vespre.", rClosed: "Setmana completa.", rSun: "La setmana acaba avui: marca el que et falti abans de donar l'informe per tancat.",
+  rQ1: "Quadrant 1 · Important i urgent", rQ3: "Quadrant 3 · Urgent, no important", rQ4: "Quadrant 4 · Activitat improductiva",
+  rDone: "{a} de {b} fetes", rNone: "No hi havia activitats programades.", rQ4sub: "Dies amb activitat improductiva: {a} de {b}",
+  rUnauth: "Has registrat {n} activitat(s) improductiva(es) sense haver-la(es) autoritzat el dia abans. Recorda: només pots fer les que autoritzes la vigília.",
+  rBalance: "Valoració global", rP: "Compliment conjunt Q1 + Q3: {p}%", rPending: "Tasques no marcades com a fetes", rNoPending: "Cap. Tot fet!",
+  print: "Imprimir", prevW: "Setmana anterior", nextW: "Setmana següent",
+  m0: "Aquesta setmana no ha anat gaire bé en aquest tipus d'activitats. T'has d'esforçar més, perquè són activitats que poden ser molt productives per a tu, donar-te alegries i evitar-te disgustos.",
+  m75: "Ben fet, t'has esforçat bastant, però encara tens un marge de millora que et farà sentir millor.",
+  m90: "Has fregat la perfecció! Gairebé ho aconsegueixes tot. La setmana que ve, a per més!",
+  m100: "Perfecte, has estat genial! Una setmana per sentir-te orgullós o orgullosa de tu.",
+  bOk: "Bon equilibri: has complert les teves tasques i has mantingut a ratlla les activitats improductives.",
+  bLow: "Les activitats improductives han estat contingudes, però el compliment dels quadrants 1 i 3 ha de millorar. Revisa si la planificació era realista.",
+  bAtt: "Un toc d'atenció: has complert les teves tasques, però les activitats improductives han ocupat bastant espai aquesta setmana. No és greu, però vigila-les.",
+  bAlert: "Alerta: necessites canviar o necessites ajuda, perquè no vas bé. Les activitats improductives ocupen el lloc de les importants i urgents.",
+  bNoData: "No hi havia tasques dels quadrants 1 i 3 programades per valorar-ne el compliment.",
+  dTitle: "Les teves dades", dText: "Es desen només en aquest navegador i en aquest dispositiu; no s'envien enlloc. Fes-ne una còpia de tant en tant amb «Exportar còpia», sobretot abans d'esborrar l'historial del navegador.",
+  exp: "Exportar còpia", imp: "Importar còpia", wipe: "Esborrar totes les dades", ex: "Carregar exemple",
+  confirmImp: "Les dades actuals se substituiran per les de la còpia. Vols continuar?", confirmWipe: "S'esborraran totes les activitats i registres. Vols continuar?",
+  confirmEx: "S'afegiran unes activitats d'exemple a les que ja tens. Vols continuar?",
+  impOk: "Còpia importada.", impErr: "El fitxer no és una còpia vàlida d'aquest programa.",
+  footer: "Les dades es desen només en aquest dispositiu.",
+  days: ["Dilluns","Dimarts","Dimecres","Dijous","Divendres","Dissabte","Diumenge"],
+  dShort: ["Dl","Dt","Dc","Dj","Dv","Ds","Dg"],
+  exTasks: [
+    [1,"Telefonar al dentista per demanar hora","per","e",1,"09:00","09:15"],
+    [1,"Lliurar l'informe de pràctiques","pro","pe",3,"10:00","12:00"],
+    [2,"Estudiar per a l'examen parcial","pro","pe",30,"17:00","19:00"],
+    [2,"Anar al gimnàs","per","pg"],
+    [2,"Sopar amb els amics","soc","g"],
+    [3,"Preparar la carmanyola","per","p","w01234","21:00","21:20"],
+    [3,"Fer la compra setmanal","per","e","w5","10:00","11:00"],
+    [3,"Ordenar els apunts","pro","p","w6","18:00","18:30"],
+    [4,"Navegar per les xarxes socials sense un fi concret"],
+    [4,"Mirar vídeos al mòbil amb el pilot automàtic"],
+    [4,"Encadenar episodis de sèries"]
+  ],
+  info: `
+<h2>Matriu d'Eisenhower modificada</h2>
+<p class="lead">Un sistema setmanal per organitzar les teves activitats segons la seva <b>importància</b> i la seva <b>urgència</b>, i així reduir la procrastinació. A <b>Quadrants</b> gestiones les activitats; a <b>Setmanes</b> comproves si les vas fent; a <b>Informe</b> veus com ha anat la setmana.</p>
+<div class="infogrid">
+<section><h3><span class="num">1</span>Tria activitats amb impacte</h3>
+<p>No cal apuntar-ho tot: només les activitats que, per experiència, saps que tenen impacte en la teva vida. Una activitat té impacte si compleix almenys una d'aquestes condicions:</p>
+<ul><li><b>És productiva</b>: t'agradi o no fer-la, t'aporta beneficis (materials, de salut, emocionals…).</li>
+<li><b>T'agrada</b>: et proporciona algun tipus de plaer.</li>
+<li><b>T'evita conseqüències negatives</b> o desagradables.</li></ul>
+<p>Poden ser <b>personals</b> (cura de tu i del teu entorn: compra, cuina, dentista, gimnàs, revisar despeses…), <b>professionals</b> (la feina o els estudis) o <b>socials</b> (família, parella, amistats, comunitat).</p></section>
+<section><h3><span class="num">2</span>Col·loca-les al seu quadrant</h3>
+<div class="qmini q1"><b>Q1 · Important i urgent.</b> Tasques no habituals, de màxima importància, per a un dia d'aquesta setmana. Amb dia i horari.</div>
+<div class="qmini q2"><b>Q2 · Important, no urgent.</b> Llista de tasques importants. Si tenen data, passen soles al Q1 una setmana abans. Sol ser la font del Q1.</div>
+<div class="qmini q3"><b>Q3 · Urgent, no important.</b> Tasques habituals i rutinàries que, si no es fan, afecten les altres. Amb dia i horari, o fixes cada setmana.</div>
+<div class="qmini q4"><b>Q4 · Ni urgent ni important.</b> Activitats improductives que t'enganxen (sobretot, pantalles sense un fi concret). S'han d'eliminar o restringir.</div>
+<p>Una activitat pot canviar de quadrant amb el temps. Per exemple, «estudiar per al parcial de maig» pot estar al Q2 al gener i passar al Q1 a l'abril. Revisa les llistes sovint.</p></section>
+<section><h3><span class="num">3</span>Planifica amb una setmana d'antelació</h3>
+<ul><li>El sistema funciona per setmanes, de dilluns a diumenge.</li>
+<li>A <b>Setmanes</b> veus la setmana en curs i, a mesura que avança, els dies de la següent: sempre tens a la vista els propers 7 dies. Diumenge ja veus completa la setmana que comença dilluns.</li>
+<li>Cada dia mostra en <span class="c-r">vermell</span> les tasques del Q1, en <span class="c-y">groc</span> les del Q3 i en <span class="c-g">verd</span> les improductives que hagis autoritzat.</li>
+<li>Pots portar les tasques amb horari al calendari de l'ordinador o del mòbil amb el botó «Exportar al calendari».</li></ul></section>
+<section><h3><span class="num">4</span>Marca el que fas</h3>
+<p>Marca la casella cada vegada que acabis una tasca. Les activitats improductives del Q4 estan en <b>NO</b> per defecte: cada dia, a la targeta de demà, et preguntes «tindré temps demà per a…?». Només pots fer les que hagis autoritzat la vigília, després de revisar el que tens l'endemà.</p>
+<p>Si caus en una que no havies autoritzat, registra-la igualment: és informació útil per a tu.</p></section>
+<section><h3><span class="num">5</span>Revisa l'informe setmanal</h3>
+<p>L'informe calcula el percentatge de tasques fetes del Q1 i del Q3, i el percentatge de dies amb activitat improductiva. Després els valora conjuntament: no és el mateix tenir bastant activitat improductiva si compleixes les tasques que si no les compleixes.</p>
+<p>Per sota del 75 % de compliment: cal esforçar-se més. Del 75 % al 89 %: bé, amb marge de millora. Del 90 % al 99 %: gairebé perfecte. 100 %: setmana perfecta.</p></section>
+</div>`
+},
+en: {
+  locale: "en-GB",
+  appTitle: "Eisenhower Matrix",
+  appSub: "A programme to reduce procrastination",
+  tabInfo: "Info", tabQuad: "Quadrants", tabWeeks: "Weeks", tabReport: "Report",
+  urgent: "URGENT", notUrgent: "NOT URGENT", important: "IMPORTANT", notImportant: "NOT IMPORTANT",
+  q1n: "Important and urgent", q2n: "Important, not urgent", q3n: "Urgent, not important", q4n: "Neither urgent nor important",
+  q1d: "Unusual tasks of the highest importance that must be done (or started) on a day this week. They cannot be put off. Set the day, start time and end time.",
+  q2d: "Tasks that matter to you, regardless of urgency. They may or may not have a start date: if they do, they move to quadrant 1 on their own one week before. You can move them to quadrant 1 at any time.",
+  q3d: "Habitual, routine tasks that get in the way of the other quadrants if left undone (packing lunch, laundry, shopping, tidying notes…). Set a day and time, or make them fixed every week.",
+  q4d: "Clearly unproductive activities that \"hook\" you and have affected the others (aimless browsing, picking at your phone…). They should be cut out or limited. No date or time: each day you decide whether you will have time for them tomorrow.",
+  add: "+ Add", edit: "Edit / move", del: "Delete", toQ1: "→ Q1", toQ1Title: "Move to quadrant 1",
+  empty: "No activities yet.", past: "Past ({n})", fromQ2: "from Q2",
+  noDate: "No date", startOn: "Start: {d}", goesQ1: "moves to Q1 on {d}", missingTime: "no time set",
+  tper: "Personal", tpro: "Work/study", tsoc: "Social",
+  impP: "Productive", impG: "I enjoy it", impE: "Avoids trouble",
+  fNew: "New activity", fEdit: "Edit or move activity", fQuad: "Quadrant", fTitle: "Activity", fTitlePh: "Describe the activity",
+  fType: "Type", fImp: "Impact (tick at least one)",
+  impPl: "It is productive (it benefits me, whether I like it or not)", impGl: "I enjoy it (it gives me pleasure)", impEl: "It spares me negative consequences",
+  fDate: "Day", fDateOpt: "Start date (optional)", fStart: "Start", fEnd: "End", fTimeOpt: "Time (optional)",
+  fMode: "Scheduling", fWeekly: "Fixed every week", fOnce: "A specific day", fDays: "Days of the week", fNotes: "Notes (optional)",
+  fQ4note: "Quadrant 4 activities have no date or time. Each day, in the Weeks tab, you will decide whether you will have time for them tomorrow (NO by default).",
+  save: "Save", cancel: "Cancel", close: "Close",
+  eTitle: "Enter the name of the activity.", eType: "Choose the type of activity.",
+  eImp: "Tick at least one impact condition. If the activity has no impact, there is no need to include it.",
+  eDate: "Choose the day.", eDateRange: "In quadrant 1 the day must be between today and 7 days from now. For later dates, use quadrant 2: the activity will move to quadrant 1 on its own one week before.",
+  eDatePast: "The date cannot be earlier than today.", eTime: "Enter the start and end times.",
+  eTimeOrder: "The end time must be later than the start time.", eDays: "Tick at least one day of the week.",
+  promoted: "\"{t}\" has moved to quadrant 1 because it is a week away or less.",
+  confirmDel: "Delete \"{t}\"? It will be kept in the reports of past weeks.",
+  wCurrent: "This week", wNext: "Next week", today: "Today", tomorrow: "Tomorrow",
+  lockedUntil: "Visible from {d}", nothing: "Nothing scheduled",
+  ask4: "Will I have time tomorrow for…?", ask4help: "NO by default. Switch to YES only if, after reviewing tomorrow's plan, you can do it without harm.",
+  ask4q: "Unproductive activities: will I have time tomorrow ({d})?",
+  yes: "YES", no: "NO", unauthAdd: "+ Q4 not authorised…", showPast: "Show earlier days ({n})", hidePast: "Hide earlier days", unauthTag: "not authorised", remove: "Remove",
+  lg1: "Q1 · Important and urgent", lg3: "Q3 · Urgent, not important", lg4: "Q4 · Authorised unproductive",
+  ics: "Export to calendar (.ics)", icsNone: "There are no timed tasks in the coming days.",
+  todayCount: "Today: {a} of {b} tasks done", todayNone: "You have no tasks scheduled for today.",
+  monBanner: "Last week's report is now available.", sunBanner: "The week ends today: tick what you have done and check your report.",
+  seeReport: "See report", noQ4: "You have no activities in quadrant 4 yet.",
+  rTitle: "Weekly report", rWeek: "Week of {a} to {b}",
+  rProv: "Week in progress: data up to today ({n} of 7 days). The final report will be ready on Sunday night.", rClosed: "Full week.", rSun: "The week ends today: tick anything still missing before you treat the report as final.",
+  rQ1: "Quadrant 1 · Important and urgent", rQ3: "Quadrant 3 · Urgent, not important", rQ4: "Quadrant 4 · Unproductive activity",
+  rDone: "{a} of {b} done", rNone: "No activities were scheduled.", rQ4sub: "Days with unproductive activity: {a} of {b}",
+  rUnauth: "You logged {n} unproductive activity(ies) that you had not authorised the day before. Remember: you can only do the ones you authorise the evening before.",
+  rBalance: "Overall assessment", rP: "Combined Q1 + Q3 completion: {p}%", rPending: "Tasks not ticked as done", rNoPending: "None. All done!",
+  print: "Print", prevW: "Previous week", nextW: "Next week",
+  m0: "This week has not gone very well for this kind of activity. You need to try harder, because these activities can be very productive for you, bring you joy and spare you trouble.",
+  m75: "Well done, you made a real effort, but there is still room for improvement that will make you feel better.",
+  m90: "You came close to perfection! You almost did it all. Next week, go for more!",
+  m100: "Perfect, you were great! A week to feel proud of yourself.",
+  bOk: "Good balance: you kept up with your tasks and kept unproductive activities in check.",
+  bLow: "Unproductive activities were kept in check, but completion in quadrants 1 and 3 needs to improve. Check whether your plan was realistic.",
+  bAtt: "A word of caution: you kept up with your tasks, but unproductive activities took up quite a lot of room this week. It is not serious, but keep an eye on them.",
+  bAlert: "Warning: you need to change or you need help, because things are not going well. Unproductive activities are taking the place of the important and urgent ones.",
+  bNoData: "There were no quadrant 1 or 3 tasks scheduled to assess completion.",
+  dTitle: "Your data", dText: "Data are stored only in this browser on this device; they are not sent anywhere. Make a copy from time to time with \"Export copy\", especially before clearing your browser history.",
+  exp: "Export copy", imp: "Import copy", wipe: "Delete all data", ex: "Load example",
+  confirmImp: "Your current data will be replaced by the copy. Continue?", confirmWipe: "All activities and records will be deleted. Continue?",
+  confirmEx: "Some example activities will be added to the ones you already have. Continue?",
+  impOk: "Copy imported.", impErr: "The file is not a valid copy from this programme.",
+  footer: "Data are stored only on this device.",
+  days: ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],
+  dShort: ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],
+  exTasks: [
+    [1,"Call the dentist to book an appointment","per","e",1,"09:00","09:15"],
+    [1,"Hand in the placement report","pro","pe",3,"10:00","12:00"],
+    [2,"Study for the mid-term exam","pro","pe",30,"17:00","19:00"],
+    [2,"Go to the gym","per","pg"],
+    [2,"Dinner with friends","soc","g"],
+    [3,"Pack tomorrow's lunch","per","p","w01234","21:00","21:20"],
+    [3,"Do the weekly shopping","per","e","w5","10:00","11:00"],
+    [3,"Tidy up my notes","pro","p","w6","18:00","18:30"],
+    [4,"Browsing social media with no particular aim"],
+    [4,"Watching videos on my phone on autopilot"],
+    [4,"Binge-watching series"]
+  ],
+  info: `
+<h2>Modified Eisenhower Matrix</h2>
+<p class="lead">A weekly system to organise your activities by <b>importance</b> and <b>urgency</b> and so reduce procrastination. In <b>Quadrants</b> you manage your activities; in <b>Weeks</b> you check whether you are doing them; in <b>Report</b> you see how the week went.</p>
+<div class="infogrid">
+<section><h3><span class="num">1</span>Choose activities with impact</h3>
+<p>You do not need to list everything: only the activities that, from experience, you know have an impact on your life. An activity has impact if it meets at least one of these conditions:</p>
+<ul><li><b>It is productive</b>: whether or not you like doing it, it brings you benefits (material, health, emotional…).</li>
+<li><b>You enjoy it</b>: it gives you some kind of pleasure.</li>
+<li><b>It spares you negative</b> or unpleasant consequences.</li></ul>
+<p>They can be <b>personal</b> (looking after yourself and your surroundings: shopping, cooking, the dentist, the gym, checking expenses…), <b>work or study</b>, or <b>social</b> (family, partner, friends, community).</p></section>
+<section><h3><span class="num">2</span>Place them in their quadrant</h3>
+<div class="qmini q1"><b>Q1 · Important and urgent.</b> Unusual tasks of the highest importance, for a day this week. With day and time.</div>
+<div class="qmini q2"><b>Q2 · Important, not urgent.</b> A list of important tasks. If they have a date, they move to Q1 on their own one week before. Usually the source of Q1.</div>
+<div class="qmini q3"><b>Q3 · Urgent, not important.</b> Habitual, routine tasks that affect the others if left undone. With day and time, or fixed every week.</div>
+<div class="qmini q4"><b>Q4 · Neither urgent nor important.</b> Unproductive activities that hook you (mostly screens with no particular aim). Cut them out or limit them.</div>
+<p>An activity can change quadrant over time. For example, "study for the May mid-term" may be in Q2 in January and move to Q1 in April. Review your lists often.</p></section>
+<section><h3><span class="num">3</span>Plan one week ahead</h3>
+<ul><li>The system works in weeks, from Monday to Sunday.</li>
+<li>In <b>Weeks</b> you see the current week and, as it goes by, the days of the next one: you always have the next 7 days in view. On Sunday you see the whole week that starts on Monday.</li>
+<li>Each day shows Q1 tasks in <span class="c-r">red</span>, Q3 tasks in <span class="c-y">yellow</span> and the unproductive activities you have authorised in <span class="c-g">green</span>.</li>
+<li>You can send timed tasks to the calendar on your computer or phone with the "Export to calendar" button.</li></ul></section>
+<section><h3><span class="num">4</span>Tick what you do</h3>
+<p>Tick the box each time you finish a task. Unproductive Q4 activities are set to <b>NO</b> by default: each day, on tomorrow's card, you ask yourself "will I have time tomorrow for…?". You can only do the ones you authorised the day before, after reviewing what you have on the next day.</p>
+<p>If you slip into one you had not authorised, log it anyway: it is useful information for you.</p></section>
+<section><h3><span class="num">5</span>Check the weekly report</h3>
+<p>The report calculates the percentage of Q1 and Q3 tasks done and the percentage of days with unproductive activity, and then assesses them together: quite a lot of unproductive activity means something different if you are keeping up with your tasks than if you are not.</p>
+<p>Below 75% completion: you need to try harder. 75% to 89%: good, with room for improvement. 90% to 99%: almost perfect. 100%: a perfect week.</p></section>
+</div>`
+}
+};
+</script>
+<style>
+:root{
+  --bg:#f5f6f8;--card:#fff;--ink:#1f2430;--muted:#667085;--line:#e3e6eb;--accent:#2f4a7a;
+  --r:#d33a2c;--r-bg:#fdecea;--b:#2f6fd6;--b-bg:#e8f0fd;--y:#e0a100;--y-bg:#fff6d6;--g:#2e9354;--g-bg:#e6f5ec;
+  --rad:12px;--sh:0 1px 3px rgba(16,24,40,.08),0 1px 2px rgba(16,24,40,.04);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+header.top{position:sticky;top:0;z-index:20;background:var(--accent);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.top .in{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:16px;padding:10px 16px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{display:grid;grid-template-columns:1fr 1fr;gap:2px;width:30px;height:30px;flex:none}
+.logo i{border-radius:3px}.logo i:nth-child(1){background:var(--r)}.logo i:nth-child(2){background:var(--b)}.logo i:nth-child(3){background:var(--y)}.logo i:nth-child(4){background:var(--g)}
+.brand b{display:block;font-size:17px;white-space:nowrap}
+.brand small{display:block;opacity:.8;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav.menu{display:flex;align-items:center;gap:6px;margin-left:auto}
+.tabs{display:flex;gap:4px}
+.tabs button{background:transparent;border:0;color:#fff;padding:8px 14px;border-radius:8px;opacity:.85;font-weight:600}
+.tabs button:hover{background:rgba(255,255,255,.12);opacity:1}
+.tabs button.on{background:#fff;color:var(--accent);opacity:1}
+.langs{display:flex;gap:2px;margin-left:10px;background:rgba(255,255,255,.12);border-radius:8px;padding:2px}
+.langs button{background:transparent;border:0;color:#fff;padding:5px 8px;border-radius:6px;font-size:12px;font-weight:700;opacity:.75}
+.langs button.on{background:rgba(255,255,255,.25);opacity:1}
+#hamb{display:none;margin-left:auto;background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:8px;padding:5px 10px;font-size:18px}
+main{max-width:1200px;margin:0 auto;padding:18px 16px 40px}
+.pane{display:none}.pane.on{display:block}
+h2{margin:4px 0 10px;font-size:22px}
+h3{margin:0 0 8px;font-size:16px}
+.muted{color:var(--muted)}
+.card{background:var(--card);border-radius:var(--rad);box-shadow:var(--sh);padding:16px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;font-weight:600}
+.btn:hover{border-color:#c5cad3}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.sm{padding:4px 9px;font-size:13px}
+.btn.danger{color:var(--r)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1f2430;color:#fff;padding:10px 16px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.25);z-index:60;max-width:90vw;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+/* Info */
+.lead{font-size:16px;max-width:900px}
+.infogrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-top:14px}
+.infogrid section{background:#fff;border-radius:var(--rad);box-shadow:var(--sh);padding:16px}
+.infogrid ul{padding-left:20px;margin:6px 0}
+.infogrid li{margin:3px 0}
+.num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;margin-right:8px}
+.qmini{border-left:4px solid;padding:6px 10px;border-radius:6px;margin:6px 0;font-size:14px}
+.qmini.q1{border-color:var(--r);background:var(--r-bg)}.qmini.q2{border-color:var(--b);background:var(--b-bg)}
+.qmini.q3{border-color:var(--y);background:var(--y-bg)}.qmini.q4{border-color:var(--g);background:var(--g-bg)}
+.c-r{color:var(--r);font-weight:700}.c-y{color:#a67700;font-weight:700}.c-g{color:var(--g);font-weight:700}
+.datacard{margin-top:14px}
+.datacard .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+/* Quadrants */
+.matrix{display:grid;grid-template-columns:28px 1fr 1fr;grid-template-rows:auto auto auto;gap:12px}
+.ax{font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--muted);text-align:center}
+.axv{writing-mode:vertical-rl;transform:rotate(180deg);display:flex;align-items:center;justify-content:center}
+.qcard{background:#fff;border-radius:var(--rad);box-shadow:var(--sh);border-top:6px solid;display:flex;flex-direction:column;min-height:220px}
+.qcard.q1{border-color:var(--r)}.qcard.q2{border-color:var(--b)}.qcard.q3{border-color:var(--y)}.qcard.q4{border-color:var(--g)}
+.qh{display:flex;align-items:center;gap:10px;padding:12px 14px 4px}
+.qn{font-weight:800;color:#fff;border-radius:8px;padding:3px 8px;font-size:13px}
+.q1 .qn{background:var(--r)}.q2 .qn{background:var(--b)}.q3 .qn{background:var(--y);color:#3d2c00}.q4 .qn{background:var(--g)}
+.qh h3{margin:0;flex:1}
+.cnt{background:var(--bg);border-radius:20px;padding:1px 9px;font-size:13px;color:var(--muted);font-weight:700}
+.qinfo{background:transparent;border:1px solid var(--line);border-radius:50%;width:24px;height:24px;font-size:13px;color:var(--muted);padding:0}
+.qdesc{margin:4px 14px 6px;font-size:13px;color:var(--muted);display:none}
+.qcard.showd .qdesc{display:block}
+.tlist{padding:4px 10px;flex:1}
+.task{display:flex;gap:8px;align-items:flex-start;padding:8px 6px;border-bottom:1px solid var(--line)}
+.task:last-child{border-bottom:0}
+.tmain{flex:1;min-width:0}
+.tmain b{font-weight:600;word-break:break-word}
+.meta{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:3px;font-size:12px;color:var(--muted);align-items:center}
+.chip{background:var(--bg);border-radius:20px;padding:1px 8px;white-space:nowrap}
+.chip.imp{background:#eef1f6}
+.chip.tag{background:var(--r-bg);color:var(--r);font-weight:700}
+.chip.warn{background:#fff1e0;color:#a35a00;font-weight:700}
+.tact{display:flex;gap:4px;flex:none}
+.ico{background:#fff;border:1px solid var(--line);border-radius:7px;width:30px;height:30px;padding:0;font-size:14px;color:var(--muted)}
+.ico:hover{color:var(--ink);border-color:#c5cad3}
+.ico.go{width:auto;padding:0 8px;color:var(--r);font-weight:700;font-size:12px}
+.empty{color:var(--muted);font-size:14px;padding:8px 6px}
+details.pastd{margin:0 10px 6px;font-size:13px}
+details.pastd summary{cursor:pointer;color:var(--muted);padding:4px}
+details.pastd .task{opacity:.75}
+.addbtn{margin:8px 14px 14px;align-self:flex-start}
+.ask4{margin:6px 10px 10px;background:var(--g-bg);border-radius:10px;padding:10px}
+.ask4 p{margin:0 0 6px;font-size:13px}
+.yn{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:14px}
+.yn span{flex:1;min-width:0}
+.ynb{border:0;border-radius:20px;padding:3px 0;width:46px;font-weight:800;font-size:12px;flex:none}
+.ynb.no{background:#e4e7ec;color:#475467}.ynb.si{background:var(--g);color:#fff}
+/* Weeks */
+.wtop{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.banner{background:#eef3ff;border:1px solid #cfdcf7;border-radius:10px;padding:10px 14px;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.banner span{flex:1}
+.todayc{font-weight:700}
+.wblock{margin-bottom:18px}
+.wblock h3{display:flex;gap:8px;align-items:baseline}
+.wblock h3 small{font-weight:400;color:var(--muted)}
+.wgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.day{background:#fff;border-radius:10px;box-shadow:var(--sh);padding:8px;min-height:120px;display:flex;flex-direction:column;gap:5px;border:2px solid transparent}
+.day.today{border-color:var(--accent)}
+.day.past{background:#fafbfc}
+.day.past .dh{opacity:.7}
+.day.locked{background:repeating-linear-gradient(45deg,#f1f2f4,#f1f2f4 8px,#eceef1 8px,#eceef1 16px);box-shadow:none}
+.dh{display:flex;align-items:baseline;gap:6px;font-size:13px}
+.dh b{font-size:14px}
+.dh .tg{margin-left:auto;font-size:11px;font-weight:800;text-transform:uppercase;color:var(--accent)}
+.it{display:flex;gap:6px;align-items:flex-start;border-radius:7px;padding:5px 6px;font-size:13px;border-left:4px solid;line-height:1.3}
+.it.q1{background:var(--r-bg);border-color:var(--r)}
+.it.q3{background:var(--y-bg);border-color:var(--y)}
+.it.q4{background:var(--g-bg);border-color:var(--g)}
+.it input{margin:1px 0 0;width:16px;height:16px;flex:none;accent-color:var(--accent)}
+.it .tm{display:block;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.it.done .tt{text-decoration:line-through;color:var(--muted)}
+.it .x{margin-left:auto;background:transparent;border:0;color:var(--muted);padding:0 2px;font-size:15px;line-height:1}
+.it .wt{display:block;font-size:11px;color:#a35a00;font-weight:700}
+.dnone{font-size:12px;color:var(--muted)}
+.pastbtn{display:none!important}
+.day select{font-size:12px;border:1px dashed var(--g);border-radius:7px;background:#fff;color:var(--g);padding:3px;width:100%}
+.day .ask4{margin:2px 0 0;padding:7px}
+.day .ask4 p{font-size:12px}
+.day .yn{font-size:12px}
+.day .ynb{width:38px;font-size:11px}
+/* Report */
+.rhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.rhead h2{margin:0;flex:1;min-width:200px}
+.wnav{display:flex;gap:6px;align-items:center}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.rcard{background:#fff;border-radius:var(--rad);box-shadow:var(--sh);padding:16px;border-top:6px solid}
+.rcard.q1{border-color:var(--r)}.rcard.q3{border-color:var(--y)}.rcard.q4{border-color:var(--g)}.rcard.bal{border-color:var(--accent)}
+.pct{font-size:40px;font-weight:800;line-height:1;margin:6px 0}
+.bar{height:12px;background:#eceef1;border-radius:10px;overflow:hidden;margin:6px 0 10px}
+.bar i{display:block;height:100%;border-radius:10px}
+.msg{border-radius:10px;padding:10px 12px;font-size:14px;margin-top:8px}
+.msg.lv0{background:#fdecea;color:#8a1f14}.msg.lv1{background:#fff6d6;color:#6b4d00}.msg.lv2{background:#e6f5ec;color:#1d5e36}.msg.lv3{background:#d8f0e2;color:#14512c;font-weight:600}
+.msg.alert{background:#d33a2c;color:#fff;font-weight:600}
+.msg.info{background:#eef1f6;color:#344054}
+.plist{margin:6px 0 0;padding-left:18px;font-size:14px}
+.plist li{margin:2px 0}
+.note{font-size:13px;color:var(--muted);margin:0 0 12px}
+/* Modal */
+.ov{position:fixed;inset:0;background:rgba(15,20,30,.45);display:none;align-items:flex-start;justify-content:center;z-index:50;padding:30px 12px;overflow:auto}
+.ov.on{display:flex}
+.modal{background:#fff;border-radius:14px;max-width:560px;width:100%;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.modal h3{font-size:18px;margin-bottom:12px}
+.fg{margin-bottom:12px}
+.fg>label,.fg>.lb{display:block;font-weight:600;font-size:13px;margin-bottom:4px}
+.fg input[type=text],.fg input[type=date],.fg input[type=time],.fg select,.fg textarea{width:100%;border:1px solid #cfd4dc;border-radius:8px;padding:8px 10px;background:#fff}
+.fg textarea{min-height:60px;resize:vertical}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{display:flex;align-items:center;gap:6px;border:1px solid #cfd4dc;border-radius:8px;padding:6px 10px;font-size:14px;cursor:pointer;background:#fff}
+.opt input{margin:0}
+.opts.col{flex-direction:column}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qhint{font-size:13px;border-left:4px solid;border-radius:6px;padding:7px 10px;margin-bottom:12px}
+.err{background:#fdecea;color:#8a1f14;border-radius:8px;padding:8px 10px;font-size:14px;margin-bottom:10px;display:none}
+.mfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+.qsel{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.qsel label{border:2px solid var(--line);border-radius:8px;padding:6px 4px;text-align:center;font-size:12px;cursor:pointer;line-height:1.2}
+.qsel input{display:none}
+.qsel b{display:block;font-size:14px}
+.qsel label.q1.on{border-color:var(--r);background:var(--r-bg)}.qsel label.q2.on{border-color:var(--b);background:var(--b-bg)}
+.qsel label.q3.on{border-color:var(--y);background:var(--y-bg)}.qsel label.q4.on{border-color:var(--g);background:var(--g-bg)}
+footer{max-width:1200px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font-size:12px;text-align:center}
+/* Responsive */
+@media (max-width:1000px){
+  .wgrid{grid-template-columns:1fr;gap:6px}
+  .day{min-height:0}
+  .day.locked{padding:6px 8px;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+  .wgrid:not(.showpast) .day.past{display:none}
+  .pastbtn{display:inline-block!important;margin-bottom:8px}
+  .day .items{display:flex;flex-direction:column;gap:5px}
+}
+@media (max-width:820px){
+  #hamb{display:block}
+  nav.menu{display:none;position:absolute;top:100%;left:0;right:0;background:var(--accent);flex-direction:column;align-items:stretch;padding:8px 12px 12px;box-shadow:0 6px 12px rgba(0,0,0,.2)}
+  nav.menu.open{display:flex}
+  .tabs{flex-direction:column}
+  .tabs button{text-align:left}
+  .langs{margin:8px 0 0;align-self:flex-start}
+  .matrix{grid-template-columns:1fr;gap:12px}
+  .ax{display:none}
+  .brand small{max-width:52vw}
+  main{padding:14px 10px 30px}
+  .two{grid-template-columns:1fr 1fr}
+  .qsel{grid-template-columns:repeat(2,1fr)}
+}
+@page{margin:14mm}
+@media print{
+  header.top,footer,.pane:not(#p-report),.noprint,.toast{display:none!important}
+  body{background:#fff}
+  #p-report{display:block!important}
+  .rcard,.card{box-shadow:none;border:1px solid #ddd}
+  .rgrid{grid-template-columns:1fr 1fr}
+  main{padding:0}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="in">
+    <div class="brand"><div class="logo"><i></i><i></i><i></i><i></i></div><div><b data-t="appTitle"></b><small data-t="appSub"></small></div></div>
+    <button id="hamb" aria-label="Menu">☰</button>
+    <nav class="menu" id="menu">
+      <div class="tabs">
+        <button data-tab="info" data-t="tabInfo"></button>
+        <button data-tab="quad" data-t="tabQuad"></button>
+        <button data-tab="weeks" data-t="tabWeeks"></button>
+        <button data-tab="report" data-t="tabReport"></button>
+      </div>
+      <div class="langs">
+        <button data-lang="es">ES</button><button data-lang="ca">CA</button><button data-lang="en">EN</button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="pane" id="p-info">
+    <div id="infoBody"></div>
+    <div class="card datacard">
+      <h3 data-t="dTitle"></h3>
+      <p class="muted" data-t="dText" style="margin:0"></p>
+      <div class="row">
+        <button class="btn" id="bExp" data-t="exp"></button>
+        <button class="btn" id="bImp" data-t="imp"></button>
+        <button class="btn" id="bEx" data-t="ex"></button>
+        <button class="btn danger" id="bWipe" data-t="wipe"></button>
+        <input type="file" id="fImp" accept=".json,application/json" hidden>
+      </div>
+    </div>
+  </div>
+  <div class="pane" id="p-quad"></div>
+  <div class="pane" id="p-weeks"></div>
+  <div class="pane" id="p-report"></div>
+</main>
+<footer data-t="footer"></footer>
+
+<div class="ov" id="ov"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   PROGRAMA
+   ===================================================================== */
+const KEY = "matriz_eisenhower_v1";
+let S = load();
+let L = TEXTS[S.lang];
+let rWeek = null;           // lunes de la semana que muestra el informe
+let editing = null;         // tarea en edición
+let showPast = false;       // en el móvil, mostrar los días ya pasados de la semana
+
+/* ---------- utilidades ---------- */
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2, "0");
+const iso = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const parse = s => { const [a, b, c] = s.split("-").map(Number); return new Date(a, b - 1, c); };
+const add = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return iso(d); };
+const dow = s => (parse(s).getDay() + 6) % 7;          // 0 = lunes … 6 = domingo
+const today = () => iso(new Date());
+const monday = s => add(s, -dow(s));
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+function t(k, v) { let s = L[k] != null ? L[k] : (TEXTS.es[k] != null ? TEXTS.es[k] : k); if (v) for (const x in v) s = s.split("{" + x + "}").join(v[x]); return s; }
+function fd(s, o) { return parse(s).toLocaleDateString(L.locale, o || { day: "numeric", month: "short" }); }
+function fdl(s) { return L.dShort[dow(s)] + " " + fd(s); }
+function guessLang() { const n = (navigator.language || "es").toLowerCase(); return n.startsWith("ca") ? "ca" : n.startsWith("en") ? "en" : "es"; }
+function load() {
+  let s = {};
+  try { const r = JSON.parse(localStorage.getItem(KEY)); if (r && Array.isArray(r.tasks)) s = r; } catch (e) {}
+  return fix(s);
+}
+function fix(s) {
+  s.v = 1; s.tasks = s.tasks || []; s.done = s.done || {}; s.allow = s.allow || {}; s.unauth = s.unauth || {};
+  if (!TEXTS[s.lang]) s.lang = guessLang();
+  s.tab = s.tab || "info";
+  return s;
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+let toastT;
+function toast(m) { const e = $("#toast"); e.textContent = m; e.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove("on"), 3500); }
+function byId(id) { return S.tasks.find(x => x.id === id); }
+
+/* ---------- lógica del sistema ---------- */
+// ¿la tarea sigue existiendo en la fecha d? (las eliminadas se conservan en el historial)
+const alive = (x, d) => !x.deleted || d < x.deleted;
+
+// tareas de los cuadrantes 1 y 3 programadas para el día d
+function scheduled(x, d) {
+  if (!alive(x, d)) return false;
+  if (x.q === 1) return x.date === d;
+  if (x.q === 3) return x.rec ? (x.days || []).includes(dow(d)) && d >= (x.created || "0") : x.date === d;
+  return false;
+}
+function itemsOn(d) {
+  return S.tasks.filter(x => scheduled(x, d))
+    .sort((a, b) => (a.start || "99").localeCompare(b.start || "99") || a.q - b.q || a.title.localeCompare(b.title));
+}
+// el C2 con fecha pasa solo al C1 cuando falta una semana o menos
+function promote(silent) {
+  const lim = add(today(), CONFIG.antelacion); const moved = [];
+  S.tasks.forEach(x => { if (x.q === 2 && !x.deleted && x.date && x.date <= lim) { x.q = 1; x.fromQ2 = true; moved.push(x.title); } });
+  if (moved.length) { save(); if (!silent) moved.forEach(m => toast(t("promoted", { t: m }))); }
+  return moved;
+}
+const q4list = () => S.tasks.filter(x => x.q === 4 && !x.deleted).sort((a, b) => a.title.localeCompare(b.title));
+const isDone = (id, d) => !!S.done[id + "|" + d];
+
+/* ---------- textos estáticos e idioma ---------- */
+function applyTexts() {
+  L = TEXTS[S.lang];
+  document.documentElement.lang = S.lang;
+  document.title = t("appTitle");
+  document.querySelectorAll("[data-t]").forEach(e => e.textContent = t(e.dataset.t));
+  document.querySelectorAll(".langs button").forEach(b => b.classList.toggle("on", b.dataset.lang === S.lang));
+  $("#infoBody").innerHTML = L.info;
+}
+function setTab(tb) {
+  S.tab = tb; save();
+  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === tb));
+  document.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.id === "p-" + tb));
+  $("#menu").classList.remove("open");
+  render();
+  window.scrollTo(0, 0);
+}
+function render() {
+  promote(false);
+  if (S.tab === "quad") renderQuad();
+  else if (S.tab === "weeks") renderWeeks();
+  else if (S.tab === "report") renderReport();
+}
+
+/* ---------- pestaña CUADRANTES ---------- */
+function impChips(x) {
+  const i = x.imp || {}; let h = "";
+  if (i.p) h += `<span class="chip imp">${esc(t("impP"))}</span>`;
+  if (i.g) h += `<span class="chip imp">${esc(t("impG"))}</span>`;
+  if (i.e) h += `<span class="chip imp">${esc(t("impE"))}</span>`;
+  return h;
+}
+const typeIco = { per: "👤", pro: "💼", soc: "👥" };
+function sched(x) {
+  const tm = x.start && x.end ? `${x.start}–${x.end}` : "";
+  if (x.q === 1) return `<span>📅 ${esc(fdl(x.date))}${tm ? " · " + tm : ""}</span>` + (tm ? "" : `<span class="chip warn">${esc(t("missingTime"))}</span>`) + (x.fromQ2 ? `<span class="chip tag">${esc(t("fromQ2"))}</span>` : "");
+  if (x.q === 2) return x.date ? `<span>📅 ${esc(t("startOn", { d: fd(x.date) }))}${tm ? " · " + tm : ""}</span><span>· ${esc(t("goesQ1", { d: fd(add(x.date, -CONFIG.antelacion)) }))}</span>` : `<span>${esc(t("noDate"))}</span>`;
+  if (x.q === 3) return x.rec ? `<span>🔁 ${esc((x.days || []).map(i => L.dShort[i]).join(", "))}${tm ? " · " + tm : ""}</span>` : `<span>📅 ${esc(fdl(x.date))}${tm ? " · " + tm : ""}</span>`;
+  return "";
+}
+function taskRow(x) {
+  const ty = x.q !== 4 && x.type ? `<span class="chip">${typeIco[x.type]} ${esc(t("t" + x.type))}</span>` : "";
+  const meta = x.q === 4 ? "" : `<div class="meta">${ty}${impChips(x)}${sched(x)}</div>`;
+  const notes = x.notes ? `<div class="meta">📝 ${esc(x.notes)}</div>` : "";
+  return `<div class="task"><div class="tmain"><b>${esc(x.title)}</b>${meta}${notes}</div><div class="tact">` +
+    (x.q === 2 ? `<button class="ico go" data-toq1="${x.id}" title="${esc(t("toQ1Title"))}">${esc(t("toQ1"))}</button>` : "") +
+    `<button class="ico" data-edit="${x.id}" title="${esc(t("edit"))}">✎</button><button class="ico" data-del="${x.id}" title="${esc(t("del"))}">🗑</button></div></div>`;
+}
+function ask4Html(d, compact) {
+  const l = q4list(); if (!l.length) return "";
+  const al = S.allow[d] || [];
+  return `<div class="ask4" title="${esc(t("ask4help"))}"><p><b>${esc(compact ? t("ask4") : t("ask4q", { d: fdl(d) }))}</b><br>${compact ? "" : `<span class="muted">${esc(t("ask4help"))}</span>`}</p>` +
+    l.map(x => { const on = al.includes(x.id); return `<div class="yn"><span>${esc(x.title)}</span><button class="ynb ${on ? "si" : "no"}" data-allow="${x.id}" data-d="${d}">${esc(on ? t("yes") : t("no"))}</button></div>`; }).join("") + `</div>`;
+}
+function renderQuad() {
+  const T0 = today();
+  const card = q => {
+    let l = S.tasks.filter(x => x.q === q && !x.deleted), past = [];
+    if (q === 1 || q === 3) { past = l.filter(x => !x.rec && x.date && x.date < T0); l = l.filter(x => !past.includes(x)); }
+    const k = x => q === 3 && x.rec ? "0" + Math.min(...x.days) + (x.start || "") : (x.date || "9999") + (x.start || "");
+    l.sort((a, b) => q === 4 ? a.title.localeCompare(b.title) : k(a).localeCompare(k(b)) || a.title.localeCompare(b.title));
+    past.sort((a, b) => b.date.localeCompare(a.date));
+    let h = `<section class="qcard q${q}" id="qc${q}"><div class="qh"><span class="qn">${q === 1 || q === 2 || q === 3 || q === 4 ? (S.lang === "es" ? "C" : "Q") + q : ""}</span><h3>${esc(t("q" + q + "n"))}</h3><span class="cnt">${l.length}</span><button class="qinfo" data-qinfo="${q}" title="?">?</button></div>`;
+    h += `<p class="qdesc">${esc(t("q" + q + "d"))}</p><div class="tlist">` + (l.length ? l.map(taskRow).join("") : `<div class="empty">${esc(t("empty"))}</div>`) + `</div>`;
+    if (past.length) h += `<details class="pastd"><summary>${esc(t("past", { n: past.length }))}</summary>${past.map(x => taskRow(x).replace('class="task"', 'class="task"') + "").join("")}</details>`;
+    if (q === 4) h += ask4Html(add(T0, 1), false);
+    h += `<button class="btn addbtn" data-add="${q}">${esc(t("add"))}</button></section>`;
+    return h;
+  };
+  $("#p-quad").innerHTML = `<div class="matrix">
+    <div></div><div class="ax">${esc(t("urgent"))}</div><div class="ax">${esc(t("notUrgent"))}</div>
+    <div class="ax axv">${esc(t("important"))}</div>${card(1)}${card(2)}
+    <div class="ax axv">${esc(t("notImportant"))}</div>${card(3)}${card(4)}</div>`;
+}
+
+/* ---------- formulario ---------- */
+function openForm(q, x, forceQ) {
+  editing = x || null;
+  const T0 = today();
+  const v = x ? JSON.parse(JSON.stringify(x)) : { q, title: "", type: "", imp: {}, date: "", start: "", end: "", rec: q === 3, days: [], notes: "" };
+  if (forceQ) v.q = forceQ;
+  const qs = [1, 2, 3, 4].map(n => `<label class="q${n} ${v.q === n ? "on" : ""}"><input type="radio" name="fq" value="${n}" ${v.q === n ? "checked" : ""}><b>${S.lang === "es" ? "C" : "Q"}${n}</b>${esc(t("q" + n + "n"))}</label>`).join("");
+  const ty = ["per", "pro", "soc"].map(k => `<label class="opt"><input type="radio" name="ftype" value="${k}" ${v.type === k ? "checked" : ""}>${typeIco[k]} ${esc(t("t" + k))}</label>`).join("");
+  const im = [["p", "impPl"], ["g", "impGl"], ["e", "impEl"]].map(([k, lb]) => `<label class="opt"><input type="checkbox" name="fimp" value="${k}" ${v.imp && v.imp[k] ? "checked" : ""}>${esc(t(lb))}</label>`).join("");
+  const dy = L.dShort.map((n, i) => `<label class="opt"><input type="checkbox" name="fday" value="${i}" ${(v.days || []).includes(i) ? "checked" : ""}>${esc(n)}</label>`).join("");
+  $("#modal").innerHTML = `
+    <h3>${esc(t(x ? "fEdit" : "fNew"))}</h3>
+    <div class="err" id="ferr"></div>
+    <div class="fg"><div class="lb">${esc(t("fQuad"))}</div><div class="qsel" id="fqsel">${qs}</div></div>
+    <div class="qhint" id="fhint"></div>
+    <div class="fg"><label for="ftitle">${esc(t("fTitle"))}</label><input type="text" id="ftitle" maxlength="140" placeholder="${esc(t("fTitlePh"))}" value="${esc(v.title)}"></div>
+    <div class="fg" id="g-type"><div class="lb">${esc(t("fType"))}</div><div class="opts">${ty}</div></div>
+    <div class="fg" id="g-imp"><div class="lb">${esc(t("fImp"))}</div><div class="opts col">${im}</div></div>
+    <div class="fg" id="g-mode"><div class="lb">${esc(t("fMode"))}</div><div class="opts">
+      <label class="opt"><input type="radio" name="fmode" value="w" ${v.rec ? "checked" : ""}>🔁 ${esc(t("fWeekly"))}</label>
+      <label class="opt"><input type="radio" name="fmode" value="o" ${!v.rec ? "checked" : ""}>📅 ${esc(t("fOnce"))}</label></div></div>
+    <div class="fg" id="g-days"><div class="lb">${esc(t("fDays"))}</div><div class="opts">${dy}</div></div>
+    <div class="fg" id="g-date"><label for="fdate" id="ldate"></label><input type="date" id="fdate" value="${esc(v.date)}"></div>
+    <div class="fg" id="g-time"><div class="lb" id="ltime"></div><div class="two">
+      <div><label class="muted" for="fstart" style="font-size:12px">${esc(t("fStart"))}</label><input type="time" id="fstart" value="${esc(v.start)}"></div>
+      <div><label class="muted" for="fend" style="font-size:12px">${esc(t("fEnd"))}</label><input type="time" id="fend" value="${esc(v.end)}"></div></div></div>
+    <p class="muted" id="g-q4" style="font-size:13px">${esc(t("fQ4note"))}</p>
+    <div class="fg"><label for="fnotes">${esc(t("fNotes"))}</label><textarea id="fnotes" maxlength="500">${esc(v.notes)}</textarea></div>
+    <div class="mfoot"><button class="btn" data-close>${esc(t("cancel"))}</button><button class="btn pri" id="fsave">${esc(t("save"))}</button></div>`;
+  $("#ov").classList.add("on");
+  formVis();
+  $("#modal").querySelectorAll('input[name=fq],input[name=fmode]').forEach(e => e.addEventListener("change", formVis));
+  $("#fsave").addEventListener("click", saveForm);
+  setTimeout(() => $("#ftitle").focus(), 50);
+}
+function fq() { return +($('input[name=fq]:checked') || {}).value || 1; }
+function formVis() {
+  const q = fq(), T0 = today();
+  const weekly = q === 3 && ($('input[name=fmode]:checked') || {}).value === "w";
+  document.querySelectorAll("#fqsel label").forEach(l => l.classList.toggle("on", l.querySelector("input").checked));
+  const hint = $("#fhint"); hint.textContent = t("q" + q + "d");
+  hint.style.borderColor = ["", "var(--r)", "var(--b)", "var(--y)", "var(--g)"][q];
+  hint.style.background = ["", "var(--r-bg)", "var(--b-bg)", "var(--y-bg)", "var(--g-bg)"][q];
+  const show = (id, on) => { $(id).style.display = on ? "" : "none"; };
+  show("#g-type", q !== 4); show("#g-imp", q !== 4); show("#g-mode", q === 3); show("#g-days", weekly);
+  show("#g-date", q === 1 || q === 2 || (q === 3 && !weekly)); show("#g-time", q !== 4); show("#g-q4", q === 4);
+  $("#ldate").textContent = q === 2 ? t("fDateOpt") : t("fDate");
+  $("#ltime").textContent = q === 2 ? t("fTimeOpt") : "";
+  $("#ltime").style.display = q === 2 ? "" : "none";
+  const fdt = $("#fdate"); fdt.min = T0; fdt.max = q === 1 ? add(T0, CONFIG.antelacion) : "";
+}
+function saveForm() {
+  const T0 = today(), q = fq(), o = editing;
+  const weekly = q === 3 && ($('input[name=fmode]:checked') || {}).value === "w";
+  const v = {
+    q, title: $("#ftitle").value.trim(),
+    type: ($('input[name=ftype]:checked') || {}).value || "",
+    imp: {}, date: $("#fdate").value, start: $("#fstart").value, end: $("#fend").value,
+    rec: weekly, days: [...document.querySelectorAll('input[name=fday]:checked')].map(e => +e.value),
+    notes: $("#fnotes").value.trim()
+  };
+  document.querySelectorAll('input[name=fimp]:checked').forEach(e => v.imp[e.value] = true);
+  const err = m => { const e = $("#ferr"); e.textContent = m; e.style.display = "block"; $("#modal").scrollIntoView({ block: "start" }); };
+  if (!v.title) return err(t("eTitle"));
+  if (q !== 4) {
+    if (!v.type) return err(t("eType"));
+    if (!Object.keys(v.imp).length) return err(t("eImp"));
+  }
+  const dateChanged = !o || o.date !== v.date || o.q !== q;
+  if (q === 1) {
+    if (!v.date) return err(t("eDate"));
+    if (dateChanged && (v.date < T0 || v.date > add(T0, CONFIG.antelacion))) return err(t("eDateRange"));
+  }
+  if (q === 2 && v.date && dateChanged && v.date < T0) return err(t("eDatePast"));
+  if (q === 3 && !weekly) { if (!v.date) return err(t("eDate")); if (dateChanged && v.date < T0) return err(t("eDatePast")); }
+  if (q === 3 && weekly && !v.days.length) return err(t("eDays"));
+  if (q === 1 || q === 3) { if (!v.start || !v.end) return err(t("eTime")); }
+  if (q === 2 && (!!v.start !== !!v.end)) return err(t("eTime"));
+  if (v.start && v.end && v.end <= v.start) return err(t("eTimeOrder"));
+  // limpiar campos que no corresponden al cuadrante
+  if (q === 4) { v.type = ""; v.imp = {}; v.date = ""; v.start = ""; v.end = ""; v.rec = false; v.days = []; }
+  if (q !== 3) { v.rec = false; v.days = []; }
+  if (q === 3 && weekly) v.date = "";
+  const x = o || { id: uid(), created: T0 };
+  if (q === 3 && weekly && !(o && o.q === 3 && o.rec)) x.created = T0;   // una tarea que pasa a ser fija no cuenta hacia atrás
+  x.fromQ2 = q === 1 ? (o ? (o.q === 2 || o.fromQ2) : false) : false;
+  Object.assign(x, v);
+  if (!o) S.tasks.push(x);
+  save(); closeModal(); render();
+}
+function closeModal() { $("#ov").classList.remove("on"); editing = null; }
+
+/* ---------- pestaña SEMANAS ---------- */
+function itHtml(x, d, canCheck) {
+  const k = x.id + "|" + d, dn = isDone(x.id, d);
+  const tm = x.start && x.end ? `${x.start}–${x.end}` : "";
+  return `<label class="it q${x.q} ${dn ? "done" : ""}"><input type="checkbox" data-k="${k}" ${dn ? "checked" : ""} ${canCheck ? "" : "disabled"}><span>${tm ? `<span class="tm">${tm}</span>` : ""}<span class="tt">${esc(x.title)}</span>${tm || x.q === 4 ? "" : `<span class="wt">${esc(t("missingTime"))}</span>`}</span></label>`;
+}
+function dayHtml(d, mon0) {
+  const T0 = today(), tom = add(T0, 1), lim = add(T0, CONFIG.antelacion);
+  const cls = d < T0 ? "past" : d === T0 ? "today" : d === tom ? "tomorrow" : "future";
+  const head = `<div class="dh"><b>${esc(L.dShort[dow(d)])}</b><span>${esc(fd(d))}</span>${d === T0 ? `<span class="tg">${esc(t("today"))}</span>` : d === tom ? `<span class="tg">${esc(t("tomorrow"))}</span>` : ""}</div>`;
+  if (d > lim) return `<div class="day locked">${head}<span class="dnone">${esc(t("lockedUntil", { d: fdl(add(d, -CONFIG.antelacion)) }))}</span></div>`;
+  const canCheck = d <= T0 && d >= mon0;
+  let h = itemsOn(d).map(x => itHtml(x, d, canCheck)).join("");
+  if (d <= T0) {
+    (S.allow[d] || []).forEach(id => { const x = byId(id); if (x) h += itHtml(x, d, canCheck); });
+    (S.unauth[d] || []).forEach(id => { const x = byId(id); if (x) h += `<div class="it q4"><span><span class="wt">⚠ ${esc(t("unauthTag"))}</span><span class="tt">${esc(x.title)}</span></span>${canCheck ? `<button class="x" data-unrm="${id}" data-d="${d}" title="${esc(t("remove"))}">×</button>` : ""}</div>`; });
+    if (canCheck) {
+      const al = S.allow[d] || [], un = S.unauth[d] || [];
+      const opts = q4list().filter(x => !al.includes(x.id) && !un.includes(x.id));
+      if (opts.length) h += `<select data-unadd="${d}"><option value="">${esc(t("unauthAdd"))}</option>${opts.map(x => `<option value="${x.id}">${esc(x.title)}</option>`).join("")}</select>`;
+    }
+  }
+  if (!h) h = `<span class="dnone">${esc(t("nothing"))}</span>`;
+  if (d === tom) h += ask4Html(d, true);
+  return `<div class="day ${cls}">${head}${h}</div>`;
+}
+function renderWeeks() {
+  const T0 = today(), mon = monday(T0);
+  const its = itemsOn(T0), dn = its.filter(x => isDone(x.id, T0)).length;
+  let h = "";
+  if (dow(T0) === 0) h += `<div class="banner noprint"><span>${esc(t("monBanner"))}</span><button class="btn sm" data-gorep="${add(mon, -7)}">${esc(t("seeReport"))}</button></div>`;
+  if (dow(T0) === 6) h += `<div class="banner noprint"><span>${esc(t("sunBanner"))}</span><button class="btn sm" data-gorep="${mon}">${esc(t("seeReport"))}</button></div>`;
+  h += `<div class="wtop"><span class="todayc">${esc(its.length ? t("todayCount", { a: dn, b: its.length }) : t("todayNone"))}</span>
+    <div class="legend"><span><i style="background:var(--r)"></i>${esc(t("lg1"))}</span><span><i style="background:var(--y)"></i>${esc(t("lg3"))}</span><span><i style="background:var(--g)"></i>${esc(t("lg4"))}</span></div>
+    <button class="btn sm" id="bIcs">📆 ${esc(t("ics"))}</button></div>`;
+  const np = dow(T0);
+  const block = (title, m) => `<div class="wblock"><h3>${esc(title)} <small>${esc(fd(m))} – ${esc(fd(add(m, 6), { day: "numeric", month: "short", year: "numeric" }))}</small></h3>${m === mon && np ? `<button class="btn sm pastbtn" data-showpast>${esc(showPast ? t("hidePast") : t("showPast", { n: np }))}</button>` : ""}<div class="wgrid ${showPast ? "showpast" : ""}">${[0, 1, 2, 3, 4, 5, 6].map(i => dayHtml(add(m, i), mon)).join("")}</div></div>`;
+  h += block(t("wCurrent"), mon) + block(t("wNext"), add(mon, 7));
+  if (!q4list().length) h += `<p class="note">${esc(t("noQ4"))}</p>`;
+  $("#p-weeks").innerHTML = h;
+}
+function exportIcs() {
+  const T0 = today(), ev = [];
+  for (let i = 0; i <= CONFIG.antelacion; i++) {
+    const d = add(T0, i);
+    itemsOn(d).forEach(x => { if (x.start && x.end) ev.push([x, d]); });
+  }
+  if (!ev.length) return toast(t("icsNone"));
+  const st = new Date(), stamp = st.getUTCFullYear() + pad(st.getUTCMonth() + 1) + pad(st.getUTCDate()) + "T" + pad(st.getUTCHours()) + pad(st.getUTCMinutes()) + "00Z";
+  const icsEsc = s => String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+  const dt = (d, h) => d.replace(/-/g, "") + "T" + h.replace(":", "") + "00";
+  let s = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Matriz Eisenhower//ES\r\nCALSCALE:GREGORIAN\r\n";
+  ev.forEach(([x, d]) => {
+    s += `BEGIN:VEVENT\r\nUID:${x.id}-${d}@matriz-eisenhower\r\nDTSTAMP:${stamp}\r\nDTSTART:${dt(d, x.start)}\r\nDTEND:${dt(d, x.end)}\r\nSUMMARY:${icsEsc((S.lang === "es" ? "C" : "Q") + x.q + " · " + x.title)}\r\n` +
+      (x.notes ? `DESCRIPTION:${icsEsc(x.notes)}\r\n` : "") + `CATEGORIES:${x.q === 1 ? "C1" : "C3"}\r\nEND:VEVENT\r\n`;
+  });
+  s += "END:VCALENDAR\r\n";
+  download(s, "text/calendar", "Matriz_Eisenhower_" + T0 + ".ics");
+}
+function download(txt, type, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([txt], { type: type + ";charset=utf-8" }));
+  a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+/* ---------- pestaña INFORME ---------- */
+function computeReport(mon) {
+  const T0 = today(), sun = add(mon, 6), lim = sun < T0 ? sun : T0, days = [];
+  for (let d = mon; d <= lim; d = add(d, 1)) days.push(d);
+  const r = { mon, sun, days, closed: sun < T0, q1: { a: 0, b: 0 }, q3: { a: 0, b: 0 }, pend: [], q4days: 0, unauth: 0 };
+  days.forEach(d => {
+    itemsOn(d).forEach(x => { const c = r["q" + x.q]; c.b++; if (isDone(x.id, d)) c.a++; else r.pend.push([x, d]); });
+    const un = (S.unauth[d] || []).length;
+    const au = (S.allow[d] || []).some(id => isDone(id, d));
+    r.unauth += un; if (un || au) r.q4days++;
+  });
+  return r;
+}
+const pc = (a, b) => b ? Math.round(100 * a / b) : null;
+function lvl(p) { return p >= 100 ? 3 : p >= CONFIG.muyBien ? 2 : p >= CONFIG.bien ? 1 : 0; }
+const lvlMsg = ["m0", "m75", "m90", "m100"];
+const lvlCol = ["var(--r)", "var(--y)", "#4caf74", "var(--g)"];
+function renderReport() {
+  const T0 = today(), cur = monday(T0);
+  if (!rWeek || rWeek > cur) rWeek = cur;
+  const r = computeReport(rWeek);
+  const qCard = (q, c) => {
+    const p = pc(c.a, c.b);
+    if (p === null) return `<div class="rcard q${q}"><h3>${esc(t("rQ" + q))}</h3><div class="msg info">${esc(t("rNone"))}</div></div>`;
+    const l = lvl(p);
+    return `<div class="rcard q${q}"><h3>${esc(t("rQ" + q))}</h3><div class="pct">${p}%</div><div class="bar"><i style="width:${p}%;background:${lvlCol[l]}"></i></div><span class="muted">${esc(t("rDone", { a: c.a, b: c.b }))}</span><div class="msg lv${l}">${esc(t(lvlMsg[l]))}</div></div>`;
+  };
+  const P = pc(r.q1.a + r.q3.a, r.q1.b + r.q3.b), I = pc(r.q4days, r.days.length), hi = I >= CONFIG.c4alto;
+  let bal;
+  if (P === null) bal = `<div class="msg info">${esc(t("bNoData"))}</div>` + (hi ? `<div class="msg lv1">${esc(t("bAtt"))}</div>` : "");
+  else if (P >= CONFIG.bien) bal = hi ? `<div class="msg lv1">${esc(t("bAtt"))}</div>` : `<div class="msg lv3">${esc(t("bOk"))}</div>`;
+  else bal = hi ? `<div class="msg alert">${esc(t("bAlert"))}</div>` : `<div class="msg lv0">${esc(t("bLow"))}</div>`;
+  let h = `<div class="rhead"><h2>${esc(t("rTitle"))}</h2><div class="wnav noprint">
+      <button class="btn sm" data-wk="-7" title="${esc(t("prevW"))}">‹</button>
+      <strong>${esc(t("rWeek", { a: fd(r.mon), b: fd(r.sun, { day: "numeric", month: "short", year: "numeric" }) }))}</strong>
+      <button class="btn sm" data-wk="7" title="${esc(t("nextW"))}" ${rWeek >= cur ? "disabled" : ""}>›</button>
+      <button class="btn sm" id="bPrint">🖨 ${esc(t("print"))}</button></div></div>
+    <p class="note">${esc(r.closed ? t("rClosed") : r.days.length === 7 ? t("rSun") : t("rProv", { n: r.days.length }))}</p>
+    <div class="rgrid">${qCard(1, r.q1)}${qCard(3, r.q3)}
+    <div class="rcard q4"><h3>${esc(t("rQ4"))}</h3><div class="pct">${I}%</div><div class="bar"><i style="width:${I}%;background:${hi ? "var(--r)" : "var(--g)"}"></i></div>
+      <span class="muted">${esc(t("rQ4sub", { a: r.q4days, b: r.days.length }))}</span>${r.unauth ? `<div class="msg lv1">⚠ ${esc(t("rUnauth", { n: r.unauth }))}</div>` : ""}</div>
+    <div class="rcard bal"><h3>${esc(t("rBalance"))}</h3>${P !== null ? `<p style="margin:4px 0" class="muted">${esc(t("rP", { p: P }))}</p>` : ""}${bal}</div>
+    <div class="rcard bal" style="grid-column:1/-1"><h3>${esc(t("rPending"))}</h3>${r.pend.length ? `<ul class="plist">${r.pend.map(([x, d]) => `<li><span class="c-${x.q === 1 ? "r" : "y"}">${S.lang === "es" ? "C" : "Q"}${x.q}</span> · ${esc(fdl(d))}${x.start ? " " + x.start : ""} — ${esc(x.title)}</li>`).join("")}</ul>` : `<p class="muted">${esc(t("rNoPending"))}</p>`}</div>
+    </div>`;
+  $("#p-report").innerHTML = h;
+}
+
+/* ---------- ejemplo ---------- */
+function loadExample() {
+  const T0 = today(), mon = monday(T0);
+  L.exTasks.forEach(e => {
+    const [q, title, type, imp, w, start, end] = e;
+    const x = { id: uid(), q, title, type: type || "", imp: {}, date: "", start: start || "", end: end || "", rec: false, days: [], notes: "", created: mon };
+    (imp || "").split("").forEach(c => x.imp[c] = true);
+    if (typeof w === "number") x.date = add(T0, w);
+    if (typeof w === "string") { x.rec = true; x.days = w.slice(1).split("").map(Number); }
+    S.tasks.push(x);
+  });
+  save(); promote(true); setTab("quad");
+}
+
+/* ---------- eventos ---------- */
+document.addEventListener("click", e => {
+  const b = e.target.closest("button,[data-close]"); if (!b) { if (e.target === $("#ov")) closeModal(); return; }
+  const d = b.dataset;
+  if (d.tab) return setTab(d.tab);
+  if (d.lang) { S.lang = d.lang; save(); applyTexts(); $("#menu").classList.remove("open"); return render(); }
+  if (b.id === "hamb") return $("#menu").classList.toggle("open");
+  if (d.close !== undefined) return closeModal();
+  if (d.add) return openForm(+d.add);
+  if (d.edit) return openForm(null, byId(d.edit));
+  if (d.toq1) return openForm(null, byId(d.toq1), 1);
+  if (d.qinfo) return $("#qc" + d.qinfo).classList.toggle("showd");
+  if (d.del) {
+    const x = byId(d.del);
+    if (x && confirm(t("confirmDel", { t: x.title }))) {
+      x.deleted = today();
+      // si nunca llegó a usarse, se elimina del todo
+      const used = Object.keys(S.done).some(k => k.startsWith(x.id + "|")) || Object.values(S.allow).some(a => a.includes(x.id)) || Object.values(S.unauth).some(a => a.includes(x.id));
+      if (!used && !(x.q === 3 && x.rec && x.created < today()) && !(x.date && x.date < today())) S.tasks = S.tasks.filter(y => y !== x);
+      save(); render();
+    }
+    return;
+  }
+  if (d.allow) {
+    const a = S.allow[d.d] = S.allow[d.d] || [];
+    const i = a.indexOf(d.allow); if (i >= 0) a.splice(i, 1); else a.push(d.allow);
+    save(); return render();
+  }
+  if (d.unrm) { S.unauth[d.d] = (S.unauth[d.d] || []).filter(id => id !== d.unrm); save(); return render(); }
+  if (d.gorep) { rWeek = d.gorep; return setTab("report"); }
+  if (d.wk) { rWeek = add(rWeek, +d.wk); return renderReport(); }
+  if (d.showpast !== undefined) { showPast = !showPast; return renderWeeks(); }
+  if (b.id === "bIcs") return exportIcs();
+  if (b.id === "bPrint") return window.print();
+  if (b.id === "bExp") return download(JSON.stringify(S, null, 1), "application/json", "Matriz_Eisenhower_copia_" + today() + ".json");
+  if (b.id === "bImp") return $("#fImp").click();
+  if (b.id === "bEx") { if (confirm(t("confirmEx"))) loadExample(); return; }
+  if (b.id === "bWipe") { if (confirm(t("confirmWipe"))) { const lang = S.lang; S = fix({ lang }); save(); setTab("info"); } return; }
+});
+document.addEventListener("change", e => {
+  const el = e.target;
+  if (el.dataset.k) { if (el.checked) S.done[el.dataset.k] = 1; else delete S.done[el.dataset.k]; save(); return render(); }
+  if (el.dataset.unadd && el.value) { const a = S.unauth[el.dataset.unadd] = S.unauth[el.dataset.unadd] || []; a.push(el.value); save(); return render(); }
+  if (el.id === "fImp" && el.files[0]) {
+    const rd = new FileReader();
+    rd.onload = () => {
+      try {
+        const o = JSON.parse(rd.result);
+        if (!o || !Array.isArray(o.tasks)) throw 0;
+        if (confirm(t("confirmImp"))) { S = fix(o); save(); applyTexts(); toast(t("impOk")); setTab("quad"); }
+      } catch (x) { toast(t("impErr")); }
+      el.value = "";
+    };
+    rd.readAsText(el.files[0]);
+  }
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+// si la app queda abierta y cambia el día, se actualiza sola
+let lastDay = today();
+setInterval(() => { if (today() !== lastDay) { lastDay = today(); render(); } }, 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && today() !== lastDay) { lastDay = today(); render(); } });
+
+applyTexts();
+setTab(S.tab);
+</script>
+</body>
+</html>
